@@ -18,7 +18,7 @@ reference, a Uiverse loader by dexter-st), built as **0.7.3 (build 13)** on bran
 4. The glow: Siri's colours turning round the outline with a breathing halo (`Views/FlowingGlow.swift`; Reduce
    Motion stills it).
 - **Android is no longer maintained** (the owner, 2026-11-30): only the iOS IPA gets updates. Prompt B is retired.
-- CI: CourseKit 46465480875, iOS RUN_IOS, screenshots RUN_SHOTS. **IPA 0.7.3 (build 13)**: RUN_IPA, saved as
+- CI: CourseKit 46465480875, iOS 46465460664 (attempt 2; the first got no macOS runner), screenshots 46484418679 (ExamUITests + LiveActivityUITests) and 46489630304 (the expanded island's progress bar; one launch timed out in the Simulator, screenshots fine). **IPA 0.7.3 (build 13)**: not built yet (GitHub had no macOS runner; paused 2026-11-30 at the owner's two-hour limit), to be saved as
   `C:\Users\AI\Downloads\CourseTable\CourseTable-0.7.3.ipa`. Checklist below (0.7.2's and 0.7.1's device tests
   are still unreported: go through those lists too).
 
