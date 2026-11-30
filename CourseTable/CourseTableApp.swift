@@ -32,6 +32,9 @@ struct CourseTableApp: App {
         let planner = PlannerModel.makeForLaunch()
         if UITestLaunch.isActive && UITestLaunch.wantsDemoData {
             Persistence.insertDemoData(into: container.mainContext)
+            if UITestLaunch.wantsExamDemo {
+                Persistence.insertExamDemo(into: container.mainContext)
+            }
             let courses = (try? container.mainContext.fetch(FetchDescriptor<CourseRecord>()))?.map(\.course) ?? []
             planner.insertDemoData(courses: courses, today: LocalDate(.now))
         }

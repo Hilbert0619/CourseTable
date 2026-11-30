@@ -24,6 +24,8 @@ final class PlannerModel {
 
     /// Every to-do, oldest first (the order they're shown in within a group).
     private(set) var todos: [Todo] = []
+    /// The to-dos with Highlight on (0.7.3): the flowing glow on Today.
+    private(set) var highlightedTodoIDs: Set<UUID> = []
     /// Ended focus sessions, newest first (the latest `recentSessionLimit`).
     private(set) var focusSessions: [FocusSessionSummary] = []
     /// How many focus sessions are stored in all.
@@ -61,6 +63,7 @@ final class PlannerModel {
     func reload() {
         let records = (try? context.fetch(FetchDescriptor<TodoRecord>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
         todos = records.map(\.todo)
+        highlightedTodoIDs = Set(records.filter(\.isHighlighted).map(\.id))
         var recent = FetchDescriptor<FocusSessionRecord>(sortBy: [SortDescriptor(\.startedAt, order: .reverse)])
         recent.fetchLimit = Self.recentSessionLimit
         focusSessions = ((try? context.fetch(recent)) ?? []).map(Self.summary)
@@ -69,19 +72,22 @@ final class PlannerModel {
 
     // MARK: - To-dos
 
-    /// Adds `todo`, or saves the changes to the one with its id.
-    func save(_ todo: Todo) {
+    /// Adds `todo`, or saves the changes to the one with its id; `highlighted` sets Highlight (nil keeps it).
+    func save(_ todo: Todo, highlighted: Bool? = nil) {
         let title = todo.title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty else { return }
         var cleaned = todo
         cleaned.title = String(title.prefix(200))
         if let record = record(for: todo.id) {
             record.update(from: cleaned)
+            if let highlighted { record.isHighlighted = highlighted }
         } else {
-            context.insert(TodoRecord(cleaned))
+            context.insert(TodoRecord(cleaned, isHighlighted: highlighted ?? false))
         }
         commit()
     }
+
+    func isHighlighted(_ id: UUID) -> Bool { highlightedTodoIDs.contains(id) }
 
     func setDone(_ id: UUID, _ isDone: Bool) {
         guard let record = record(for: id), record.isDone != isDone else { return }
@@ -193,7 +199,9 @@ final class PlannerModel {
             demo.insert(Todo(title: chinese ? "交论文" : "Hand in the paper", day: today, timing: .afterClass(courseID: first.id)), at: 0)
         }
         for (index, todo) in demo.enumerated() {
-            context.insert(TodoRecord(todo, createdAt: Date(timeIntervalSinceNow: Double(index - demo.count))))
+            // With `-examDemo`, "Buy milk" is highlighted.
+            let highlighted = UITestLaunch.wantsExamDemo && todo.timing == .anytime && !todo.isDone
+            context.insert(TodoRecord(todo, isHighlighted: highlighted, createdAt: Date(timeIntervalSinceNow: Double(index - demo.count))))
         }
         commit()
     }

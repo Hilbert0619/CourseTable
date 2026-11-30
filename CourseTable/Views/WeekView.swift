@@ -8,9 +8,13 @@ struct WeekView: View {
     @Query(sort: \CourseTemplateRecord.createdAt) private var templateRecords: [CourseTemplateRecord]
 
     let timetable: Timetable
+    /// Final exams (0.7.3): glowing blocks in their week, the strip on top, the list.
+    var exams: [Exam] = []
     /// `nil` follows the current week.
     @State private var selectedWeek: Int?
     @State private var editorTarget: EditorTarget?
+    @State private var examTarget: ExamEditorTarget?
+    @State private var showingExams = false
     @State private var importing = false
     @State private var editingCourseList = false
     /// Placing mode: pick a course from the tray, then tap empty slots to add it there.
@@ -35,8 +39,14 @@ struct WeekView: View {
     private var currentWeek: Int { timetable.semester.displayWeek(on: today) }
     private var week: Int { min(selectedWeek ?? currentWeek, timetable.semester.totalWeeks) }
 
+    /// The exams of the week shown (none while placing courses, so they don't cover the slots).
+    private var weekExams: [Exam] {
+        placing ? [] : Exam.inWeek(week, of: timetable.semester, in: exams)
+    }
+
     private var visibleDays: [Weekday] {
-        timetable.hasWeekendCourses || (placing && placingOnWeekend) ? Weekday.allCases : Array(Weekday.allCases.prefix(5))
+        let weekendExam = weekExams.contains { $0.day.weekday.rawValue >= 6 }
+        return timetable.hasWeekendCourses || weekendExam || (placing && placingOnWeekend) ? Weekday.allCases : Array(Weekday.allCases.prefix(5))
     }
 
     var body: some View {
@@ -45,6 +55,16 @@ struct WeekView: View {
             GeometryReader { proxy in
                 let layout = GridLayout(width: proxy.size.width, days: visibleDays)
                 VStack(spacing: 0) {
+                    // The next exam, while there are exams ahead.
+                    TimelineView(.everyMinute) { context in
+                        let now = Moment(context.date)
+                        let upcoming = Exam.upcoming(exams, at: now)
+                        if let next = upcoming.first, !placing {
+                            ExamStrip(next: next, count: upcoming.count, now: now, glass: appStyle == .glass) {
+                                showingExams = true
+                            }
+                        }
+                    }
                     DayHeader(layout: layout, semester: timetable.semester, week: week, today: today, surface: labelSurface)
                     Divider()
                     ScrollView {
@@ -61,7 +81,9 @@ struct WeekView: View {
                                 glass: appStyle == .glass,
                                 labelSurface: labelSurface,
                                 showsAllWeeks: placing,
+                                exams: weekExams,
                                 onSelectCourse: { editorTarget = .edit($0) },
+                                onSelectExam: { examTarget = .edit($0) },
                                 onSelectSlot: { day, period in selectSlot(day, period, templates: templates) }
                             )
                         }
@@ -141,6 +163,20 @@ struct WeekView: View {
                                 Label("Import Courses…", systemImage: "square.and.arrow.down")
                             }
                             .accessibilityIdentifier("importCourses")
+                            Section {
+                                Button {
+                                    examTarget = .new(day: max(today, timetable.semester.date(of: .monday, inWeek: week)))
+                                } label: {
+                                    Label("New Exam", systemImage: "graduationcap")
+                                }
+                                .accessibilityIdentifier("newExam")
+                                Button {
+                                    showingExams = true
+                                } label: {
+                                    Label("Final Exams", systemImage: "list.bullet.rectangle")
+                                }
+                                .accessibilityIdentifier("finalExams")
+                            }
                         } label: {
                             Label("Add Course", systemImage: "plus")
                         }
@@ -153,6 +189,12 @@ struct WeekView: View {
             }
             .sheet(isPresented: $importing) {
                 ImportView(timetable: timetable)
+            }
+            .sheet(item: $examTarget) { target in
+                ExamEditorView(timetable: timetable, target: target)
+            }
+            .sheet(isPresented: $showingExams) {
+                ExamListView(timetable: timetable) { selectedWeek = $0 }
             }
             .sheet(isPresented: $editingCourseList) {
                 CourseListView(timetable: timetable) { added in
@@ -229,6 +271,7 @@ struct WeekView: View {
             Button { step(1) } label: {
                 Image(systemName: "chevron.right").accessibilityLabel("Next Week")
             }
+            .accessibilityIdentifier("nextWeek")
             .disabled(week >= timetable.semester.totalWeeks)
         }
     }
@@ -342,8 +385,12 @@ private struct WeekGrid: View {
     let labelSurface: LabelSurface
     /// Also show courses that don't meet in `week`, dimmed (used while placing courses).
     let showsAllWeeks: Bool
+    /// The week's exams, drawn over the classes.
+    let exams: [Exam]
     let onSelectCourse: (Course) -> Void
+    let onSelectExam: (Exam) -> Void
     let onSelectSlot: (Weekday, Int) -> Void
+    @Environment(\.highlightedCourses) private var highlightedCourses
 
     var body: some View {
         let periodCount = timetable.periods.count
@@ -381,7 +428,8 @@ private struct WeekGrid: View {
                     let laneWidth = layout.columnWidth / CGFloat(placement.laneCount)
                     let isCurrent = placement.isInWeek && current?.course.id == placement.course.id
                         && current?.day == timetable.semester.date(of: placement.weekday, inWeek: week)
-                    CourseBlock(course: placement.course, style: blockStyle, isCurrent: isCurrent, fillOpacity: blockOpacity, glass: glass)
+                    CourseBlock(course: placement.course, style: blockStyle, isCurrent: isCurrent, fillOpacity: blockOpacity, glass: glass,
+                                highlighted: highlightedCourses.contains(placement.course.id))
                         .opacity(placement.isInWeek ? 1 : 0.35)
                         .onTapGesture { onSelectCourse(placement.course) }
                         .frame(
@@ -397,12 +445,27 @@ private struct WeekGrid: View {
                 }
             }
 
+            // Exams on top of any class at the same time: they stand out.
+            ForEach(exams) { exam in
+                if let x = layout.x(for: exam.day.weekday), let span = exam.gridSpan(in: timetable.periods) {
+                    ExamBlock(exam: exam, style: blockStyle, fillOpacity: blockOpacity, glass: glass,
+                              isOver: exam.status(at: now) == .finished)
+                        .onTapGesture { onSelectExam(exam) }
+                        .frame(width: layout.columnWidth - 3, height: CGFloat(span.upperBound - span.lowerBound) * GridLayout.rowHeight - 3)
+                        .offset(x: x + 1.5, y: CGFloat(span.lowerBound) * GridLayout.rowHeight + 1.5)
+                        .zIndex(1)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityIdentifier("examBlock")
+                }
+            }
+
             // The current time in today's column, like Calendar's red line.
             if now.day == today, let x = layout.x(for: today.weekday),
                timetable.semester.date(of: today.weekday, inWeek: week) == today,
                let position = timetable.periods.gridPosition(of: now.time) {
                 NowLine(width: layout.columnWidth)
                     .offset(x: x, y: CGFloat(position) * GridLayout.rowHeight - NowLine.dotSize / 2)
+                    .zIndex(2)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
@@ -440,6 +503,8 @@ struct CourseBlock: View {
     var fillOpacity: Double = 1
     /// Glass tinted with the block's colour.
     var glass = false
+    /// Highlight (0.7.3): the flowing glow round the block.
+    var highlighted = false
     /// Small type: day columns are only ~70 points wide (~50 with the weekend shown), and English words wider than
     /// that get broken mid-word. It grows with Dynamic Type, but only so far.
     @ScaledMetric(relativeTo: .caption2) private var nameSize: CGFloat = 11
@@ -478,8 +543,71 @@ struct CourseBlock: View {
             }
         }
         .shadow(color: isCurrent ? course.color.opacity(0.45) : .clear, radius: 6)
+        .modifier(BlockGlow(isOn: highlighted, shape: shape))
         .accessibilityElement(children: .combine)
         .accessibilityValue(isCurrent ? Text("Now") : Text(verbatim: ""))
+    }
+}
+
+/// The flowing glow round a highlighted course block.
+private struct BlockGlow: ViewModifier {
+    let isOn: Bool
+    let shape: RoundedRectangle
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isOn {
+            content.flowingGlow(shape, lineWidth: 2, halo: 4, wash: 0)
+        } else {
+            content
+        }
+    }
+}
+
+/// An exam on the grid, at its own times: the course colour like a class, but with the flowing "Exam" label, a
+/// thicker glowing rim and a wash of Siri's colours, so it stands out from every class. Dimmed once it's over.
+struct ExamBlock: View {
+    let exam: Exam
+    var style: CourseBlockStyle = TimetableAppearance.defaultBlockStyle
+    var fillOpacity: Double = 1
+    var glass = false
+    var isOver = false
+    @ScaledMetric(relativeTo: .caption2) private var nameSize: CGFloat = 11
+    @ScaledMetric(relativeTo: .caption2) private var detailSize: CGFloat = 10
+
+    var body: some View {
+        let colors = CoursePalette.block(exam.colorIndex, style: style)
+        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+        let leading: CGFloat = style == .soft ? 6 : 4
+        let room = "@\(exam.room)"
+        GeometryReader { proxy in
+            let width = proxy.size.width - leading - 3
+            VStack(alignment: .leading, spacing: 2) {
+                FlowingTag(Text("Exam"), compact: true)
+                Text(verbatim: exam.name)
+                    .font(.system(size: CourseBlock.fitting(exam.name, preferred: min(nameSize, 14), width: width, weight: .bold),
+                                  weight: .bold))
+                    .lineLimit(4)
+                Text(verbatim: exam.start.description)
+                    .font(.system(size: min(detailSize, 12), weight: .semibold).monospacedDigit())
+                if !exam.room.isEmpty {
+                    Text(verbatim: room)
+                        .font(.system(size: CourseBlock.fitting(room, preferred: min(detailSize, 12), width: width, weight: .regular)))
+                        .lineLimit(2)
+                }
+            }
+            .foregroundStyle(colors.text)
+            .padding(.vertical, 3)
+            .padding(.leading, leading)
+            .padding(.trailing, 3)
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+        }
+        .modifier(BlockSurface(fill: colors.fill, stripe: style == .soft ? exam.color : nil,
+                               opacity: glass ? fillOpacity * (style == .soft ? 0.85 : 0.95) : fillOpacity, glass: glass))
+        .flowingGlow(shape, lineWidth: isOver ? 1 : 2.5, halo: isOver ? 0 : 6, wash: isOver ? 0 : 0.16)
+        .opacity(isOver ? 0.5 : 1)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text("Final Exam \(exam.name), \(exam.timeRange)"))
     }
 }
 

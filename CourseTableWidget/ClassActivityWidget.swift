@@ -6,7 +6,8 @@ import WidgetKit
 /// A class as a Live Activity: in the Dynamic Island and on the Lock Screen from the reminder time until
 /// the class ends. Before the start it counts down to it (the compact island shows the room instead); once the
 /// class has started (the content's stale date) it shows "Until 09:40" with a progress bar (the compact island
-/// a ring). Timers update on their own: the app sends no updates.
+/// a ring), and no countdown to the end (the owner's call, 0.7.3). Timers update on their own: the app sends no
+/// updates.
 struct ClassActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ClassActivityAttributes.self) { context in
@@ -21,16 +22,19 @@ struct ClassActivityWidget: Widget {
                         .padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    VStack(alignment: .trailing, spacing: 0) {
-                        info.caption
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        info.timer
-                            .font(.title2.monospacedDigit().weight(.semibold))
-                            .multilineTextAlignment(.trailing)
-                            .frame(maxWidth: 100, alignment: .trailing)
+                    // Only before the class: during it the progress bar below shows how far it is.
+                    if !info.started {
+                        VStack(alignment: .trailing, spacing: 0) {
+                            Text("Starts in")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            info.timer
+                                .font(.title2.monospacedDigit().weight(.semibold))
+                                .multilineTextAlignment(.trailing)
+                                .frame(maxWidth: 100, alignment: .trailing)
+                        }
+                        .padding(.trailing, 4)
                     }
-                    .padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -111,10 +115,6 @@ private struct ClassActivityInfo {
         started ? state.start...max(state.start, state.end) : min(attributes.showDate, state.start)...state.start
     }
 
-    var caption: Text {
-        started ? Text("Ends in") : Text("Starts in")
-    }
-
     /// "08:00–09:40" before the start, then "Until 09:40".
     var when: String {
         started ? String(localized: "Until \(attributes.endTime)") : attributes.times
@@ -131,7 +131,7 @@ private struct ClassActivityInfo {
         Text(verbatim: [when, details].filter { !$0.isEmpty }.joined(separator: " · "))
     }
 
-    /// Counts down to the start, then to the end, in minutes ("72:30") so a long class fits.
+    /// Counts down to the start in minutes ("72:30"), shown only before the class.
     var timer: Text {
         Text(timerInterval: interval, countsDown: true, showsHours: false)
     }
@@ -186,14 +186,17 @@ struct ClassActivityLockScreenView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                VStack(alignment: .trailing, spacing: 0) {
-                    info.caption
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    info.timer
-                        .font(.title2.monospacedDigit().weight(.semibold))
-                        .multilineTextAlignment(.trailing)
-                        .frame(maxWidth: 84, alignment: .trailing)
+                // The countdown only before the class; during it the progress bar below is enough.
+                if !info.started {
+                    VStack(alignment: .trailing, spacing: 0) {
+                        Text("Starts in")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        info.timer
+                            .font(.title2.monospacedDigit().weight(.semibold))
+                            .multilineTextAlignment(.trailing)
+                            .frame(maxWidth: 84, alignment: .trailing)
+                    }
                 }
                 CloseActivityButton(signature: info.signature, size: 28)
             }

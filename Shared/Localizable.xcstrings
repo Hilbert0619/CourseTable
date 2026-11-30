@@ -723,6 +723,26 @@
         }
       }
     },
+    "A highlighted course glows in flowing colours on the timetable and on Today." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高亮的课程会在课程表和“今天”里发出流动的彩色光。"
+          }
+        }
+      }
+    },
+    "A highlighted to-do glows in flowing colours on Today." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高亮的待办会在“今天”里发出流动的彩色光。"
+          }
+        }
+      }
+    },
     "A new photo behind the countdown each session. Photos from Unsplash; each is downloaded once (about 0.5 MB) and kept on this iPhone until you clear it in Settings → Storage." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1019,6 +1039,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请先添加课程，然后点击空白格子放置。"
+          }
+        }
+      }
+    },
+    "Add your final exams: they glow on the timetable in their week and on Today." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加期末考试：它们会在所在周的课程表和“今天”里发出流光。"
           }
         }
       }
@@ -2003,6 +2033,16 @@
         }
       }
     },
+    "Course" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "课程"
+          }
+        }
+      }
+    },
     "Course Blocks" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2163,6 +2203,16 @@
         }
       }
     },
+    "Delete Exam" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除考试"
+          }
+        }
+      }
+    },
     "Delete Saved Answers" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2227,6 +2277,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除这门课程？"
+          }
+        }
+      }
+    },
+    "Delete this exam?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除这场考试？"
           }
         }
       }
@@ -2401,6 +2461,16 @@
         }
       }
     },
+    "Edit Exam" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑考试"
+          }
+        }
+      }
+    },
     "Edit To-Do" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2432,6 +2502,16 @@
       }
     },
     "End" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束"
+          }
+        }
+      }
+    },
+    "Ends" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -2511,6 +2591,16 @@
         }
       }
     },
+    "Enter the exam's name." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入考试名称。"
+          }
+        }
+      }
+    },
     "Enter the provider's OpenAI-compatible base URL, ending before /chat/completions." : {
       "localizations" : {
         "zh-Hans" : {
@@ -2567,6 +2657,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "考试日期"
+          }
+        }
+      }
+    },
+    "Exam name" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "考试名称"
+          }
+        }
+      }
+    },
+    "Exams" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "考试"
           }
         }
       }
@@ -2637,6 +2747,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用 AI 填写"
+          }
+        }
+      }
+    },
+    "Final Exam" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期末考试"
+          }
+        }
+      }
+    },
+    "Final Exam %@, %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期末考试 %1$@，%2$@"
+          }
+        }
+      }
+    },
+    "Final Exams" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期末考试"
           }
         }
       }
@@ -2959,6 +3099,16 @@
         }
       }
     },
+    "Highlight" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高亮"
+          }
+        }
+      }
+    },
     "Hint" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3065,6 +3215,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导入词表…"
+          }
+        }
+      }
+    },
+    "In %lld days" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 天后"
+          }
+        }
+      }
+    },
+    "In progress" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "进行中"
           }
         }
       }
@@ -3717,6 +3887,16 @@
         }
       }
     },
+    "New Exam" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建考试"
+          }
+        }
+      }
+    },
     "New To-Do" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3987,6 +4167,16 @@
         }
       }
     },
+    "No exams yet" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有考试"
+          }
+        }
+      }
+    },
     "No meaning available." : {
       "localizations" : {
         "zh-Hans" : {
@@ -4113,6 +4303,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "尚未同步"
+          }
+        }
+      }
+    },
+    "Note, e.g. bring a calculator" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备注，如：带计算器"
           }
         }
       }
@@ -5127,6 +5327,26 @@
         }
       }
     },
+    "Seat" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "座位"
+          }
+        }
+      }
+    },
+    "Seat %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "座位 %@"
+          }
+        }
+      }
+    },
     "Select All" : {
       "localizations" : {
         "zh-Hans" : {
@@ -5243,6 +5463,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "显示答案"
+          }
+        }
+      }
+    },
+    "Show in Timetable" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在课程表中查看"
           }
         }
       }
@@ -5423,6 +5653,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "现在上课"
+          }
+        }
+      }
+    },
+    "Starts" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始"
           }
         }
       }
@@ -6005,6 +6245,16 @@
         }
       }
     },
+    "The exam must end after it starts." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束时间必须晚于开始时间。"
+          }
+        }
+      }
+    },
     "The header row is missing %@." : {
       "localizations" : {
         "zh-Hans" : {
@@ -6551,6 +6801,16 @@
         }
       }
     },
+    "Tomorrow" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明天"
+          }
+        }
+      }
+    },
     "Too long: up to %lld characters." : {
       "localizations" : {
         "zh-Hans" : {
@@ -6707,6 +6967,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 下课"
+          }
+        }
+      }
+    },
+    "Upcoming" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即将到来"
           }
         }
       }

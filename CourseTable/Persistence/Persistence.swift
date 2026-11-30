@@ -6,7 +6,9 @@ import WidgetKit
 import CourseKit
 
 enum Persistence {
-    static var schema: Schema { Schema([CourseRecord.self, SettingsRecord.self, CourseTemplateRecord.self]) }
+    /// Not versioned: models and attributes are only ever added (with defaults), which SwiftData migrates by itself.
+    /// 0.7.3 added `ExamRecord` and `CourseRecord.isHighlighted` (`PersistenceTests` opens a 0.7.2 store).
+    static var schema: Schema { Schema([CourseRecord.self, SettingsRecord.self, CourseTemplateRecord.self, ExamRecord.self]) }
 
     static func makeContainer(inMemory: Bool = false) throws -> ModelContainer {
         if !inMemory {
@@ -16,6 +18,11 @@ enum Persistence {
         }
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)
         return try ModelContainer(for: schema, configurations: [configuration])
+    }
+
+    /// The store at `url`, for tests of opening older stores.
+    static func makeContainer(at url: URL) throws -> ModelContainer {
+        try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url)])
     }
 
     /// The single settings row, created with defaults (term starting this week) on first use.
@@ -57,6 +64,34 @@ enum Persistence {
         for course in SampleCourses.all(today: today) {
             context.insert(CourseRecord(course))
         }
+    }
+
+    /// UI tests (`-examDemo`): two exams this week (one tomorrow, one in three days, on weekdays shown without the
+    /// weekend where possible), one finished last week, and the first course highlighted.
+    @MainActor
+    static func insertExamDemo(into context: ModelContext, today: LocalDate = LocalDate(.now)) {
+        let chinese = Locale.current.language.languageCode?.identifier == "zh"
+        let courses = ((try? context.fetch(FetchDescriptor<CourseRecord>(sortBy: [SortDescriptor(\.createdAt)]))) ?? [])
+        let monday = today.startOfWeek
+        // Tuesday and Thursday of this week, or of next week when today is Thursday or later.
+        let base = today.weekday.rawValue >= 4 ? monday.adding(days: 7) : monday
+        let first = courses.first?.course
+        let second = courses.dropFirst().first?.course
+        var calculus = Exam.draft(for: first, day: base.adding(days: 1), start: TimeOfDay(hour: 9, minute: 0))
+        calculus.seat = "27"
+        calculus.note = chinese ? "带计算器和学生证" : "Bring a calculator and your student ID"
+        if calculus.name.isEmpty { calculus.name = chinese ? "高等数学" : "Calculus" }
+        var english = Exam.draft(for: second, day: base.adding(days: 3), start: TimeOfDay(hour: 14, minute: 30), minutes: 100)
+        english.seat = "112"
+        if english.name.isEmpty { english.name = chinese ? "大学英语" : "College English" }
+        english.colorIndex = second?.colorIndex ?? 3
+        let history = Exam(name: chinese ? "中国近现代史" : "Modern History", colorIndex: 6, day: monday.adding(days: -5),
+                           start: TimeOfDay(hour: 10, minute: 0), end: TimeOfDay(hour: 12, minute: 0), room: "C301", seat: "8")
+        for exam in [calculus, english, history] {
+            context.insert(ExamRecord(exam))
+        }
+        courses.first?.isHighlighted = true
+        try? context.save()
     }
 }
 

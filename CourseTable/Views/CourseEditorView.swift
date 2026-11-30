@@ -10,6 +10,8 @@ struct CourseEditorView: View {
     let isNew: Bool
     @State private var draft: Course
     @State private var confirmingDelete = false
+    /// Highlight (0.7.3): the flowing glow on the grid and on Today. Stored on the record, not in `Course`.
+    @State private var highlighted = false
 
     init(timetable: Timetable, target: EditorTarget) {
         self.timetable = timetable
@@ -89,6 +91,15 @@ struct CourseEditorView: View {
                     ColorPickerRow(selection: $draft.colorIndex)
                 }
 
+                Section {
+                    Toggle(isOn: $highlighted) {
+                        Label("Highlight", systemImage: "sparkles")
+                    }
+                    .accessibilityIdentifier("courseHighlight")
+                } footer: {
+                    Text("A highlighted course glows in flowing colours on the timetable and on Today.")
+                }
+
                 if !issues.isEmpty || !clashes.isEmpty {
                     Section {
                         ForEach(issues, id: \.self) { issue in
@@ -123,6 +134,9 @@ struct CourseEditorView: View {
             .confirmationDialog("Delete this course?", isPresented: $confirmingDelete, titleVisibility: .visible) {
                 Button("Delete", role: .destructive) { delete() }
             }
+            .onAppear {
+                if !isNew { highlighted = record(for: draft.id)?.isHighlighted ?? false }
+            }
             .onChange(of: draft.startPeriod) { _, start in
                 draft.periodCount = min(draft.periodCount, max(periodsPerDay - start + 1, 1))
             }
@@ -135,9 +149,12 @@ struct CourseEditorView: View {
         course.teacher = course.teacher.trimmingCharacters(in: .whitespacesAndNewlines)
         course.room = course.room.trimmingCharacters(in: .whitespacesAndNewlines)
         if isNew {
-            context.insert(CourseRecord(course))
-        } else {
-            record(for: course.id)?.update(from: course)
+            let record = CourseRecord(course)
+            record.isHighlighted = highlighted
+            context.insert(record)
+        } else if let record = record(for: course.id) {
+            record.update(from: course)
+            record.isHighlighted = highlighted
         }
         try? context.save()
         dismiss()
@@ -158,7 +175,8 @@ struct CourseEditorView: View {
     }
 }
 
-private struct ColorPickerRow: View {
+/// The palette as a row of circles (courses and exams).
+struct ColorPickerRow: View {
     @Binding var selection: Int
 
     var body: some View {

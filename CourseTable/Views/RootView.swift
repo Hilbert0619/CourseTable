@@ -19,6 +19,7 @@ struct RootView: View {
     @State private var tab = Tab.today
     @Query(sort: \CourseRecord.createdAt) private var courseRecords: [CourseRecord]
     @Query private var settingsRecords: [SettingsRecord]
+    @Query(sort: \ExamRecord.createdAt) private var examRecords: [ExamRecord]
     @AppStorage(ReminderSettings.enabledKey) private var remindersEnabled = false
     @AppStorage(ReminderSettings.leadMinutesKey) private var reminderLeadMinutes = ReminderSettings.defaultLeadMinutes
     @AppStorage(LiveActivitySettings.enabledKey) private var liveActivitiesEnabled = LiveActivitySettings.defaultEnabled
@@ -27,15 +28,16 @@ struct RootView: View {
 
     var body: some View {
         let timetable = Persistence.timetable(settings: settingsRecords.first, courses: courseRecords)
+        let exams = examRecords.map(\.exam)
         let alertRequest = Alerts.SyncRequest(
             timetable: timetable, remindersEnabled: remindersEnabled, liveActivitiesEnabled: liveActivitiesEnabled,
             leadMinutes: reminderLeadMinutes, todos: planner.todos, isActive: scenePhase == .active
         )
         TabView(selection: $tab) {
-            TodayView(timetable: timetable)
+            TodayView(timetable: timetable, exams: exams)
                 .tabItem { Label("Today", systemImage: "sun.max") }
                 .tag(Tab.today)
-            WeekView(timetable: timetable)
+            WeekView(timetable: timetable, exams: exams)
                 .tabItem { Label("Timetable", systemImage: "calendar") }
                 .tag(Tab.timetable)
             FocusView()
@@ -48,6 +50,7 @@ struct RootView: View {
                 .tabItem { Label("Settings", systemImage: "gearshape") }
                 .tag(Tab.settings)
         }
+        .environment(\.highlightedCourses, Set(courseRecords.filter(\.isHighlighted).map(\.id)))
         // Sign-in email links (io.github.hilbert0619.coursetable://auth-callback#…) open the Words tab,
         // where the result (signed in, a new password to choose, or what went wrong) is shown.
         .onOpenURL { url in

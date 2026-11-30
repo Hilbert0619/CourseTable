@@ -14,6 +14,8 @@ struct TodoEditorView: View {
     @State private var kind: Kind
     @State private var time: TimeOfDay
     @State private var courseID: UUID?
+    /// Highlight (0.7.3): the flowing glow on Today.
+    @State private var highlighted: Bool
     @FocusState private var titleFocused: Bool
     /// Quick add: a note the AI turns into the fields below.
     @State private var note = ""
@@ -30,7 +32,7 @@ struct TodoEditorView: View {
         case unreadable
     }
 
-    init(timetable: Timetable, target: TodoEditorTarget) {
+    init(timetable: Timetable, target: TodoEditorTarget, highlighted: Bool = false) {
         self.timetable = timetable
         let todo: Todo
         switch target {
@@ -41,6 +43,7 @@ struct TodoEditorView: View {
             isNew = false
             todo = existing
         }
+        _highlighted = State(initialValue: highlighted)
         _draft = State(initialValue: todo)
         switch todo.timing {
         case .anytime:
@@ -121,6 +124,14 @@ struct TodoEditorView: View {
                     if kind != .anytime {
                         Text("You get a notification at that time, or when the class ends. A class's to-dos also show in its Live Activity.")
                     }
+                }
+                Section {
+                    Toggle(isOn: $highlighted) {
+                        Label("Highlight", systemImage: "sparkles")
+                    }
+                    .accessibilityIdentifier("todoHighlight")
+                } footer: {
+                    Text("A highlighted to-do glows in flowing colours on Today.")
                 }
                 if !isNew {
                     Section {
@@ -256,7 +267,7 @@ struct TodoEditorView: View {
     private func save() {
         guard let timing else { return }
         draft.timing = timing
-        planner.save(draft)
+        planner.save(draft, highlighted: highlighted)
         if timing != .anytime {
             // Asks the first time; the to-do's notification needs it.
             Task { _ = await ClassReminders.requestAuthorization() }

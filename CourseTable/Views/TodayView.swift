@@ -4,10 +4,12 @@ import CourseKit
 /// One day's classes and to-dos, today by default; the arrows and the date switch days.
 struct TodayView: View {
     let timetable: Timetable
+    var exams: [Exam] = []
     @Environment(PlannerModel.self) private var planner
     /// The day shown; `nil` follows the clock (today).
     @State private var pickedDay: LocalDate?
     @State private var editing: TodoEditorTarget?
+    @State private var editingExam: ExamEditorTarget?
     @State private var showingAssistant = false
 
     var body: some View {
@@ -15,9 +17,10 @@ struct TodayView: View {
             TimelineView(.everyMinute) { context in
                 let now = Moment(context.date)
                 TodayContent(
-                    timetable: timetable, now: now, day: pickedDay ?? now.day, todos: planner.todos,
+                    timetable: timetable, now: now, day: pickedDay ?? now.day, todos: planner.todos, exams: exams,
                     pickDay: { day in pickedDay = day == now.day ? nil : day },
-                    edit: { editing = $0 }
+                    edit: { editing = $0 },
+                    editExam: { editingExam = .edit($0) }
                 )
             }
             .navigationTitle("Today")
@@ -40,7 +43,13 @@ struct TodayView: View {
                 }
             }
             .sheet(item: $editing) { target in
-                TodoEditorView(timetable: timetable, target: target)
+                TodoEditorView(timetable: timetable, target: target, highlighted: {
+                    if case .edit(let todo) = target { return planner.isHighlighted(todo.id) }
+                    return false
+                }())
+            }
+            .sheet(item: $editingExam) { target in
+                ExamEditorView(timetable: timetable, target: target)
             }
             .sheet(isPresented: $showingAssistant) {
                 AssistantView()
@@ -54,14 +63,18 @@ private struct TodayContent: View {
     let now: Moment
     let day: LocalDate
     let todos: [Todo]
+    let exams: [Exam]
     let pickDay: (LocalDate) -> Void
     let edit: (TodoEditorTarget) -> Void
+    let editExam: (Exam) -> Void
+    @Environment(\.highlightedCourses) private var highlightedCourses
     @AppStorage(AppAppearance.styleKey) private var style = AppAppearance.defaultStyle
 
     var body: some View {
         let isToday = day == now.day
         let agenda = timetable.agenda(on: day, todos: todos)
         let nowAndNext = timetable.currentAndNext(at: now)
+        let dayExams = Exam.on(day, in: exams)
         List {
             Section {
                 DayHeader(day: day, isToday: isToday, status: timetable.semester.status(on: day).summary, pickDay: pickDay, today: now.day,
@@ -77,6 +90,18 @@ private struct TodayContent: View {
                 }
             }
 
+            // Exams first, glowing: they matter more than the day's classes.
+            if !dayExams.isEmpty {
+                Section("Exams") {
+                    ForEach(dayExams) { exam in
+                        ExamRow(exam: exam, now: now, showsDate: false)
+                            .modifier(HighlightCard(isOn: exam.distance(at: now) != .finished))
+                            .onTapGesture { editExam(exam) }
+                    }
+                    .glassRows(style)
+                }
+            }
+
             if !agenda.anytime.isEmpty {
                 Section("Any time") {
                     ForEach(agenda.anytime) { todo in
@@ -87,7 +112,7 @@ private struct TodayContent: View {
             }
 
             if agenda.items.isEmpty {
-                if agenda.anytime.isEmpty {
+                if agenda.anytime.isEmpty && dayExams.isEmpty {
                     Section {
                         VStack(spacing: 8) {
                             Image(systemName: "cup.and.saucer")
@@ -113,6 +138,7 @@ private struct TodayContent: View {
                                 status: status(of: session, isToday: isToday),
                                 isNext: isToday && session.id == nowAndNext.next?.id && nowAndNext.current == nil
                             )
+                            .modifier(HighlightCard(isOn: highlightedCourses.contains(session.course.id)))
                             ForEach(after) { todo in
                                 TodoRow(todo: todo, timetable: timetable, edit: edit, isUnderItsClass: true)
                             }
@@ -178,6 +204,7 @@ private struct DayHeader: View {
                 arrow("chevron.right")
             }
             .accessibilityLabel(Text("Next Day"))
+            .accessibilityIdentifier("nextDay")
         }
         .buttonStyle(.borderless)
         .padding(.vertical, 4)
@@ -221,6 +248,7 @@ private struct TodoRow: View {
     @Environment(PlannerModel.self) private var planner
 
     var body: some View {
+        let highlighted = planner.isHighlighted(todo.id) && !todo.todo.isDone
         HStack(spacing: 12) {
             Button {
                 planner.setDone(todo.id, !todo.todo.isDone)
@@ -245,6 +273,7 @@ private struct TodoRow: View {
             }
             Spacer(minLength: 0)
         }
+        .modifier(HighlightCard(isOn: highlighted))
         .padding(.leading, isUnderItsClass ? 18 : 0)
         .contentShape(Rectangle())
         .onTapGesture { edit(.edit(todo.todo)) }
@@ -268,6 +297,20 @@ private struct TodoRow: View {
             return "\(String(localized: "After class")) · \(due.time)"
         }
         return TodoReminders.when(todo)
+    }
+}
+
+/// A list row as a glowing card when `isOn` (highlighted courses and to-dos, exams ahead).
+struct HighlightCard: ViewModifier {
+    let isOn: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isOn {
+            content.flowingRowCard()
+        } else {
+            content
+        }
     }
 }
 

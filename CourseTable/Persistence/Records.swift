@@ -17,6 +17,9 @@ final class CourseRecord {
     var parity: String
     var colorIndex: Int
     var createdAt: Date
+    /// Highlight (0.7.3): the flowing glow on the grid and on Today. Added with a default, so older stores open as
+    /// they are (SwiftData's lightweight migration).
+    var isHighlighted: Bool = false
 
     init(_ course: Course) {
         id = course.id
@@ -58,6 +61,55 @@ final class CourseRecord {
         lastWeek = course.weeks.last
         parity = course.weeks.parity.rawValue
         colorIndex = course.colorIndex
+    }
+}
+
+/// A final exam (0.7.3, CourseKit `Exam`). In the timetable's store: Settings → Storage never clears it.
+@Model
+final class ExamRecord {
+    @Attribute(.unique) var id: UUID
+    var name: String
+    var courseID: UUID?
+    var colorIndex: Int
+    /// `yyyy-MM-dd`
+    var day: String
+    /// Minutes after midnight.
+    var startMinutes: Int
+    var endMinutes: Int
+    var room: String
+    var seat: String
+    var note: String
+    var createdAt: Date
+
+    init(_ exam: Exam, createdAt: Date = .now) {
+        id = exam.id
+        name = exam.name
+        courseID = exam.courseID
+        colorIndex = exam.colorIndex
+        day = exam.day.description
+        startMinutes = exam.start.minutes
+        endMinutes = exam.end.minutes
+        room = exam.room
+        seat = exam.seat
+        note = exam.note
+        self.createdAt = createdAt
+    }
+
+    var exam: Exam {
+        Exam(id: id, name: name, courseID: courseID, colorIndex: colorIndex, day: LocalDate(day) ?? LocalDate(createdAt),
+             start: TimeOfDay(minutes: startMinutes), end: TimeOfDay(minutes: endMinutes), room: room, seat: seat, note: note)
+    }
+
+    func update(from exam: Exam) {
+        name = exam.name
+        courseID = exam.courseID
+        colorIndex = exam.colorIndex
+        day = exam.day.description
+        startMinutes = exam.start.minutes
+        endMinutes = exam.end.minutes
+        room = exam.room
+        seat = exam.seat
+        note = exam.note
     }
 }
 
