@@ -1,8 +1,28 @@
-# Session Handoff — CourseTable (Android: StudyHour 0.7.1 built — the glass look, Words hidden — waiting for the owner's phone test · iOS 0.7.2 built — compact island, To-Dos and Focus widgets — waiting for the owner's device test)
+# Session Handoff — CourseTable (iOS 0.7.3 built — no class-end countdown, Final Exams, Highlight with a flowing glow — waiting for the owner's device test · Android StudyHour stopped 2026-11-30)
 
-Date: 2026-11-18 (iOS 0.7.2); Android 2026-10-22 · Repo: `D:\Projects\CourseTable` → https://github.com/Hilbert0619/CourseTable (public), branch `main`
+Date: 2026-11-30 (iOS 0.7.3); Android stopped at 0.7.1 (2026-10-22) · Repo: `D:\Projects\CourseTable` → https://github.com/Hilbert0619/CourseTable (public), branch `main`
 
-## Android: StudyHour 0.7.1 built (2026-10-22) — the glass look, Words hidden
+## iOS 0.7.3 (waiting for the owner's device test)
+
+The owner's requests of 2026-11-30 (with a screenshot of the class Live Activity on the Lock Screen and, as a style
+reference, a Uiverse loader by dexter-st), built as **0.7.3 (build 13)** on branch `ios-0.7.3` (worktree
+`D:\Projects\CourseTable-ios07`); details in [`docs/design-0.7.md`](docs/design-0.7.md) §7:
+1. **No countdown to the end of class**: the Lock Screen and the expanded island show "Until 21:37", the room and
+   the progress bar during class, no "Ends in 9:39". "Starts in" before class stays.
+2. **Final Exams** in the timetable, like courses but standing out, **no reminders** (the owner's call): CourseKit
+   `Exam` (9 tests), `ExamRecord` in the timetable store; a glowing Final Exams strip above the days, exam blocks on
+   the grid in their week (own times, over classes), the exam list (+ → Final Exams) and editor (+ → New Exam), the
+   day's exams on Today.
+3. **Highlight** switch for courses and to-dos: the same flowing glow round the block and the Today row
+   (`CourseRecord.isHighlighted`; to-dos in Planner schema **V2**, lightweight stage from V1).
+4. The glow: Siri's colours turning round the outline with a breathing halo (`Views/FlowingGlow.swift`; Reduce
+   Motion stills it).
+- **Android is no longer maintained** (the owner, 2026-11-30): only the iOS IPA gets updates. Prompt B is retired.
+- CI: CourseKit 46465480875, iOS RUN_IOS, screenshots RUN_SHOTS. **IPA 0.7.3 (build 13)**: RUN_IPA, saved as
+  `C:\Users\AI\Downloads\CourseTable\CourseTable-0.7.3.ipa`. Checklist below (0.7.2's and 0.7.1's device tests
+  are still unreported: go through those lists too).
+
+## Android: StudyHour 0.7.1 (2026-10-22, the last Android build; not maintained since 2026-11-30)
 
 The owner's choices ([`docs/android-port-0.6-0.7.md`](docs/android-port-0.6-0.7.md) §3): **Haze** for the glass,
 **glass by default**; **two APKs**; the Countdown Island **stays apart**; the **iOS icon**. Both APKs are built:
@@ -23,8 +43,8 @@ The owner's choices ([`docs/android-port-0.6-0.7.md`](docs/android-port-0.6-0.7.
   "Words"). CI: branch 39715715258 (one old test tapped the Words tab) / 39716272854, main 39716727392. **APK `C:\Users\AI\Downloads\CourseTable\StudyHour-0.7.1-debug-54.apk`** — it contains
   0.7.0 and 0.6.0, so the owner can install it directly and go through both checklists below.
 
-**Next (prompt B): the owner's results** of 0.7.1 / 0.6.0 (and of the Countdown Island and the 0.5.0 AI test), then
-stage 7. The iOS 0.7.1 device test (below) runs in parallel; its results go to prompt A.
+**Stopped (2026-11-30):** the owner said the Android version needs no more updates or maintenance. The code, the
+checklists below and prompt B stay for the record; don't port iOS changes or run android.yml unless the owner asks.
 
 ## iOS 0.7.2 (waiting for the owner's device test)
 
@@ -178,6 +198,26 @@ Handoff prompt A below picks up the owner's results.
   **the owner's device test with a real key passed** (2026-10-15).
 - **AI agent** ([`docs/ai-agent-spec.md`](docs/ai-agent-spec.md)), built 2026-10-15 as 0.5.0 (build 7) (IPA run
   38774424881); **the owner's device test passed with no major bugs** (2026-10-16). Android has both since 0.5.0.
+
+## iOS 0.7.3 test (owner)
+
+Install `CourseTable-0.7.3.ipa` over 0.7.2 with iloader (everything stays: the to-dos' store is migrated once).
+Light and dark mode.
+1. **Class Live Activity** (Settings → Reminders → Test in 1 Minute, or a real class): before the start the Lock
+   Screen and the long-pressed island count down ("Starts in"); once the class has started there's **no countdown**:
+   the course, "Until …", the room and the progress bar, which fills up over the whole class.
+2. **Final Exams**: Timetable → + → **New Exam**: pick a course (its name, colour and room fill in) or type a name;
+   date, start, end, room, seat, note → Save. A glowing **Final Exams** strip appears above the days (the next exam
+   and how far off it is); tap it: the list, upcoming ones glowing. In the exam's week the exam is a block on the
+   grid at its own times, with the flowing "Exam" label, clearly brighter than the classes. Tap it to edit; in the
+   list swipe to delete, long-press → Show in Timetable.
+3. **Today** on an exam day: an Exams section above the schedule, glowing. No notification comes for exams.
+4. **Highlight**: edit a course → Highlight on: its blocks glow on the timetable, and its class on Today. Edit a
+   to-do → Highlight on: it glows on Today (until ticked off).
+5. The glow keeps flowing smoothly while scrolling the timetable and Today; with Settings → Accessibility → Motion
+   → Reduce Motion on it stands still.
+6. Your earlier to-dos and courses are all still there after the update.
+7. Anything off: a screenshot, light or dark, glass or classic.
 
 ## iOS 0.7.2 test (owner)
 
@@ -334,25 +374,24 @@ Claude the OriginOS build (设置 → 系统升级) so the docs can record it.
 
 ## Handoff prompts
 
-> Copy one whole block into a new Claude Code session opened in `D:\Projects\CourseTable`. **B** follows the owner's
-> Android 0.7.0 / 0.6.0 phone test. **A** follows the owner's iOS 0.7.1 device test (independent; in its own
-> worktree).
+> Copy the block into a new Claude Code session opened in `D:\Projects\CourseTable`. **A** follows the owner's iOS
+> device test. **B** (Android) is retired since 2026-11-30 and kept only for the record.
 
-### A. The owner's results for iOS 0.7.2 (compact island, To-Dos and Focus widgets) and 0.7.1 (glass, class reminders)
+### A. The owner's results for iOS 0.7.3 (no class-end countdown, Final Exams, Highlight), 0.7.2 and 0.7.1
 
 ```
-[PROJECT HANDOFF] CourseTable — the owner's device test of iOS 0.7.2 (compact island, To-Dos and Focus widgets, widgets on the Clear glass) and 0.7.1 (the glass look; class reminders that always come): fix what I report
+[PROJECT HANDOFF] CourseTable — the owner's device test of iOS 0.7.3 (no class-end countdown, Final Exams, Highlight with the flowing glow), 0.7.2 (compact island, To-Dos and Focus widgets) and 0.7.1 (the glass look; class reminders that always come): fix what I report
 
 ## Read first
-HANDOFF.md (status, the 0.7.2 and 0.7.1 checklists, facts, gotchas), docs/design-0.7.md (§5 the glass look, §6 widgets and the compact island),
+HANDOFF.md (status, the 0.7.3, 0.7.2 and 0.7.1 checklists, facts, gotchas), docs/design-0.7.md (§5 the glass look, §6 widgets and the compact island, §7 exams and Highlight),
 docs/todos-focus-spec.md §1 (class alerts, changed 2026-10-21) and §7, README, spec/fixtures/README.md.
 
 ## Goal
-1. I tell you how the 0.7.2 and 0.7.1 checklists went (light, dark, large text; Test in 1 Minute; real classes
-   overnight; the widgets in Default and Clear) with screenshots. Fix what I report: logic in CourseKit with tests first (CourseColors and SoftWallpaper readability
+1. I tell you how the 0.7.3, 0.7.2 and 0.7.1 checklists went (light, dark, large text; Test in 1 Minute; real
+   classes overnight; exams and Highlight; the widgets in Default and Clear) with screenshots. Fix what I report: logic in CourseKit with tests first (CourseColors and SoftWallpaper readability
    stay tested; ClassActivityPlan also in android/core), then the app; compare LookUITests screenshots before and
    after every UI change.
-2. Bump to 0.7.3 (build 13) if anything changed, build the IPA, save it to C:\Users\AI\Downloads\CourseTable\, give
+2. Bump to 0.7.4 (build 14) if anything changed, build the IPA, save it to C:\Users\AI\Downloads\CourseTable\, give
    me a short checklist for what changed.
 
 ## Decided with me — don't reverse; ask if unsure
@@ -362,6 +401,9 @@ wallpaper. Every class gets its reminder notification; a scheduled Live Activity
 The compact island: pin + room before a class, course name + ring during it (no countdown there). Widgets:
 Class Schedule, To-Dos (checkbox runs in the app) and Focus (25 min Start); glass only from the system's
 Clear/Tinted Home Screen, no wallpaper-screenshot trick.
+No countdown to the end of class in the Live Activity (progress bar only); "Starts in" before class stays.
+Final exams: listed and drawn like courses but standing out (the flowing Siri-style glow), no exam notifications.
+Highlight for courses and to-dos uses the same glow. Android (StudyHour) is no longer maintained: iOS only.
 Soft pastel course blocks by default, Solid as a setting; the accent colour unchanged. Wallpapers come from Supabase
 (table focus_wallpapers + public bucket wallpapers). Storage never clears the timetable, unfinished to-dos, Words
 progress or AI connections. Everything in docs/ai-spec.md §1 and
@@ -516,7 +558,8 @@ Short report at the end of each step with run links.
 - Installed: Swift 6.4 (`swift test` in `CourseKit/` works), JDK 25, Git, gh (signed in as Hilbert0619), Node,
   Python 3.10 (default python; don't install into it). Not installed: Android Studio, Android SDK.
 - GitHub needs Clash: `git -c http.proxy=http://127.0.0.1:7892 push`, `HTTPS_PROXY=http://127.0.0.1:7892` for gh/curl,
-  per command only. In Git Bash, gh is at `/c/Program Files/GitHub CLI/gh.exe`.
+  per command only. On 2026-11-30 nothing listened on 7892 (Clash was on 7896) and GitHub worked directly: try without
+  the proxy first; the API sometimes answers `EOF`, so wait loops retry. In Git Bash, gh is at `/c/Program Files/GitHub CLI/gh.exe`.
 - Never round-trip UTF-8 files through PowerShell 5.1; write helper scripts with the Write tool and run them with python.
 - Commit email for this repo is set per repo (253035987+Hilbert0619@users.noreply.github.com).
 
@@ -566,7 +609,13 @@ Short report at the end of each step with run links.
   `.bordered` there (`PrimaryWidgetButton`). A widget button that must act in the app is a `LiveActivityIntent`
   (iOS runs it in the app's process). A `Text(cond ? "a" : "b")` is a String, not localized: write
   `cond ? Text("a") : Text("b")`.
-- iOS release: bump MARKETING_VERSION/CURRENT_PROJECT_VERSION (16 places in project.pbxproj; 0.7.2 / 12 now),
+- Gotchas from the 0.7.3 work: VocabKit already has an `ExamCountdown` type (the Words exam date), so CourseKit's
+  exam distance is `ExamDistance` (a same-named public type in two modules broke AIKit's build). A versioned SwiftData
+  schema change needs a full copy of the models in `PlannerSchemaV2` plus a `.lightweight` stage; the unversioned
+  timetable store only ever gets new models or attributes with defaults. `ExamStoreTests` writes 0.7.2-shaped stores to
+  a temporary folder and opens them with the new code. Course-only flags live on `CourseRecord` (not CourseKit
+  `Course`, whose JSON the widget snapshot and fixtures share) and reach views through `\.highlightedCourses`.
+- iOS release: bump MARKETING_VERSION/CURRENT_PROJECT_VERSION (16 places in project.pbxproj; 0.7.3 / 13 now),
   `gh workflow run ipa.yml`, download to `C:\Users\AI\Downloads\CourseTable\CourseTable-<version>.ipa`, installed
   with iloader.
 - Gotchas from the AI work: List rows off screen aren't in the XCUITest tree (scroll first; the first cell can be a

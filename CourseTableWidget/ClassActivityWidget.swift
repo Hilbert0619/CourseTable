@@ -46,12 +46,14 @@ struct ClassActivityWidget: Widget {
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
-                        if let todos = info.todos {
-                            TodoLine(text: todos, color: info.color)
-                        }
+                        // Right under the times: the island has room for about three lines, and with no countdown
+                        // (0.7.3) the bar is what shows how far the class is (below the to-dos it was cut off).
                         if info.started {
                             info.progress
-                                .padding(.top, 2)
+                                .padding(.vertical, 2)
+                        }
+                        if let todos = info.todos {
+                            TodoLine(text: todos, color: info.color)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
