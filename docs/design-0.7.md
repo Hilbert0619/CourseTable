@@ -126,3 +126,41 @@ Users' requests passed on by the owner on 2026-11-18, after 0.7.1:
 `WidgetUITests` takes the widget gallery in the Simulator (sample content; CI builds have no App Group, so placed
 widgets ask to open the app); `LiveActivityUITests` shows the compact island before and during a class.
 
+
+## 7. No class-end countdown, Final Exams, Highlight (0.7.3)
+
+The owner's requests of 2026-11-30, with their answers:
+
+1. **No countdown to the end of class** anywhere in the class Live Activity: the Lock Screen and the expanded
+   island show "Until 21:37", the room and the progress bar during class, without "Ends in 9:39". The "Starts in"
+   countdown before class stays; the compact island was already countdown-free (0.7.2). The app's Today card
+   ("Now · 25 min left") wasn't part of the request and is unchanged.
+2. **Final Exams in the timetable**, listed like courses but standing out more, with **no reminders**:
+   - CourseKit `Exam` (`Exams.swift`, `ExamTests`): a dated sitting with its own start and end (not tied to the
+     periods), room, seat, note, colour, and the course it was picked from. Ordering, upcoming / finished, the
+     distance ("In 5 days", Tomorrow, Today, In progress, Done), the teaching week, and the **grid span**: where the
+     times fall on the period rows (`PeriodSchedule.gridPosition`, clamped to the grid, at least one row tall).
+   - Stored as `ExamRecord` in the timetable's store (never cleared by Storage). The store isn't versioned: only a
+     new model and an attribute with a default were added, which SwiftData migrates by itself
+     (`ExamStoreTests.timetableStoreFrom072Opens`).
+   - Timetable: a glowing **Final Exams strip** above the days while exams lie ahead (the next one, how far off,
+     +N), opening the **exam list** (Upcoming glowing, Finished dimmed; tap to edit, swipe or long-press to delete,
+     long-press → Show in Timetable). In its week each exam is a **block on the grid** at its own times, over any
+     class: the course colour plus the flowing "Exam" label, a thicker glowing rim and a wash of the colours (dimmed
+     once over). The weekend columns appear for a weekend exam. + → New Exam / Final Exams.
+   - Editor: pick a course (copies its name, colour and room) or type any name; date, start, end (the length is
+     kept when the start moves), room, seat, note, colour.
+   - Today: the day's exams in their own section above the schedule, glowing.
+3. **Highlight** for courses and to-dos (a switch in their editors): the same flowing glow round the block on the
+   grid and round the row on Today. Courses: `CourseRecord.isHighlighted` (not in CourseKit `Course`, whose JSON
+   the widget and fixtures share; views read `\.highlightedCourses`). To-dos: `TodoRecord.isHighlighted` in
+   **Planner schema V2** with a lightweight stage from V1 (`ExamStoreTests.plannerStoreFromV1Migrates`).
+4. **The flowing glow** (`Views/FlowingGlow.swift`), after Siri's edge light and the Uiverse loader the owner sent
+   (dexter-st, "wicked-elephant-4", MIT; only its idea of colours running through and a light that fades in and
+   out is used, no code): Apple Intelligence's six colours as an angular gradient turning once every 4 s round
+   the outline, a blurred halo breathing over 4 s, an optional faint wash inside; `FlowingTag` is a capsule label
+   in the same colours with dark text. Reduce Motion stills it.
+
+`ExamUITests` screenshots the strip, grid, list, editor and Today with an exam (English light and dark, Chinese
+dark, classic light; `-examDemo` adds two exams ahead, one finished, a highlighted course and to-do) and adds an
+exam by hand. Android isn't updated: the owner stopped StudyHour (2026-11-30); only the iOS app gets new versions.
