@@ -1,11 +1,14 @@
-// GET /functions/v1/agent-read?view=today|week|now|focus — the user's timetable, to-dos and focus time for their
-// agent (docs/agent-api.md). Read-only. Authorization: Bearer ctk_… (a token made in CourseTable → Settings →
-// AI agent access). verify_jwt is off (config.toml): the token is checked by the database.
+// GET /functions/v1/agent-read?view=today|week|now|focus|exams|timetable — the user's timetable, exams, to-dos and
+// focus time for their agent (docs/agent-api.md). Read-only (changes go through agent-write).
+// Authorization: Bearer ctk_… (a token made in CourseTable → Settings → Cloud Sync → AI Agent Access). verify_jwt is
+// off (config.toml): the token is checked by the database.
 
-import { defaultOptions, focusView, nowView, type Options, type Snapshot, todayView, weekView } from "../_shared/agenda.ts";
+import {
+  defaultOptions, examsView, focusView, nowView, type Options, type Snapshot, timetableView, todayView, weekView,
+} from "../_shared/agenda.ts";
 import { AgentError, agentToken, errorResponse, json, moment, rpc } from "../_shared/http.ts";
 
-const views = ["today", "week", "now", "focus"];
+const views = ["today", "week", "now", "focus", "exams", "timetable"];
 
 function options(url: URL): Options {
   const time = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -46,6 +49,10 @@ Deno.serve(async (request) => {
         return json(nowView(snapshot, at, options(url)));
       case "focus":
         return json(focusView(snapshot, at, days));
+      case "exams":
+        return json(examsView(snapshot, at));
+      case "timetable":
+        return json(timetableView(snapshot, at));
       default:
         return json(todayView(snapshot, at, options(url)));
     }

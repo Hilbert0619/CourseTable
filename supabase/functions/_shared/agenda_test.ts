@@ -2,8 +2,8 @@
 // odd/even weeks, sessions and to-do times, so the agent and the app agree.
 
 import {
-  addDays, busyRanges, classesOn, focusView, freeSlots, isoWeekday, localTime, nowView, openTodos, type Snapshot,
-  startOfWeek, termStatus, todayView, weekView,
+  addDays, busyRanges, classesOn, examsView, focusView, freeSlots, isoWeekday, localTime, nowView, openTodos, type Snapshot,
+  startOfWeek, termStatus, timetableView, todayView, weekView,
 } from "./agenda.ts";
 
 function assertEquals(actual: unknown, expected: unknown, message = "") {
@@ -144,4 +144,32 @@ Deno.test("focus: totals by local day, streak up to today", () => {
   const morning = focusView(snapshot, at("2026-12-18T06:00"), 7);
   assertEquals(morning.streak_days, 3, "no focus yet today keeps yesterday's streak");
   assertEquals(morning.focused_today, false);
+});
+
+Deno.test("exams (0.8.1): upcoming with days until and week of term, in progress, past", () => {
+  const withMore: Snapshot = {
+    ...snapshot,
+    exams: [
+      ...snapshot.exams,
+      { id: "y", name: "Physics final", course_id: null, day: "2026-12-24", start_time: "09:00", end_time: "11:00", room: "B", seat: "", note: "" },
+      { id: "z", name: "Old quiz", course_id: null, day: "2026-12-10", start_time: "09:00", end_time: "10:00", room: "", seat: "", note: "" },
+    ],
+  };
+  const before = examsView(withMore, at("2026-12-17T07:00"));
+  assertEquals(before.upcoming.map((e) => `${e.id} ${e.days_until} ${e.week} ${e.weekday} ${e.status}`),
+    ["x 0 15 4 upcoming", "y 7 16 4 upcoming"]);
+  assertEquals(before.next?.id, "x");
+  assertEquals(before.past.map((e) => e.id), ["z"]);
+  const during = examsView(withMore, at("2026-12-17T17:00"));
+  assertEquals(during.next?.status, "in_progress");
+  const after = examsView(withMore, at("2026-12-17T18:00"));
+  assertEquals([after.next?.id, after.past.map((e) => e.id).join(",")], ["y", "z,x"]);
+});
+
+Deno.test("timetable (0.8.1): term, periods, courses by day and period, permissions", () => {
+  const view = timetableView({ ...snapshot, scopes: ["read", "timetable:write"] }, at("2026-12-17T07:00"));
+  assertEquals([view.term.week, view.periods.length, view.courses.length], [15, 8, 6]);
+  assertEquals(view.courses.slice(0, 3).map((c) => c.id), ["calculus", "physics", "english"]);
+  assertEquals(view.permissions, ["read", "timetable:write"]);
+  assertEquals(view.token_expires_at, null);
 });

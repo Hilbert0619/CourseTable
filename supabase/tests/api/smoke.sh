@@ -181,6 +181,48 @@ check "a to-do needs a title" "400" "$CODE"
 request GET '/rest/v1/todos?select=title,due_time,notes,source&source=eq.muse&order=created_at' "$A" ""
 check "the app pulls the agent's to-dos" "Hand in essay 15:00:00 Room 204" "$(jq -r '.[0] | "\(.title) \(.due_time) \(.notes)"' <<<"$BODY")"
 
+# 0.8.1: agent-write, the exams and timetable views, the activity log and undo.
+request POST /rest/v1/rpc/create_agent_token "$A" '{"token_name": "Muse (all)", "token_scopes": ["todo:write", "todo:edit", "timetable:write", "exam:write", "delete"], "expires_in_days": 30}'
+ALL=$(jq -r '.[0].token' <<<"$BODY")
+check "a token with every permission, expiring" "true" "$(jq -r '.[0].expires_at != null and (.[0].scopes | length) == 6' <<<"$BODY")"
+agent GET 'agent-read?view=timetable' "$ALL"
+check "view=timetable: the courses with their ids, and what the token may do" "200 2 6" \
+  "$CODE $(jq -r '"\([.courses[] | select(.id != null)] | length) \(.permissions | length)"' <<<"$BODY")"
+agent POST agent-write "$ALL" '{"op": "create", "type": "exam", "fields": {"course_id": "'"$CALC"'", "day": "2026-12-24", "start_time": "09:00", "end_time": "11:00", "seat": "12"}}'
+check "agent-write: one operation adds an exam (named after its course)" "200 Calculus A101" \
+  "$CODE $(jq -r '.results[0].item | "\(.name) \(.room)"' <<<"$BODY")"
+agent GET 'agent-read?view=exams&at=2026-12-17T07:00:00%2B08:00' "$ALL"
+check "view=exams: the next exam, days away" "Calculus 7" "$(jq -r '"\(.next.name) \(.next.days_until)"' <<<"$BODY")"
+agent POST agent-write "$ALL" '[{"op": "update", "type": "course", "id": "'"$CALC"'", "fields": {"room": "C303"}},
+  {"op": "create", "type": "course", "fields": {"name": "Seminar", "weekday": 2, "start_period": 3}}]'
+check "a list of operations runs together" "200 C303 Seminar" "$CODE $(jq -r '"\(.results[0].item.room) \(.results[1].item.name)"' <<<"$BODY")"
+agent POST agent-write "$ALL" '{"operations": [{"op": "create", "type": "course", "fields": {"name": "Dry", "weekday": 1, "start_period": 1}}], "dry_run": true}'
+check "a dry run answers" "200 true Dry" "$CODE $(jq -r '"\(.dry_run) \(.results[0].item.name)"' <<<"$BODY")"
+request GET '/rest/v1/courses?select=name&name=eq.Dry' "$A" ""
+check "but keeps nothing" "0" "$(jq length <<<"$BODY")"
+agent POST agent-write "$ALL" '[{"op": "create", "type": "course", "fields": {"name": "A", "weekday": 1, "start_period": 1}},
+  {"op": "create", "type": "course", "fields": {"name": "B", "weekday": 8, "start_period": 1}}]'
+check "a bad operation fails the whole list, named" "400 operations[1]" "$CODE $(jq -r '.message | split(":")[0]' <<<"$BODY")"
+agent POST agent-write "$READ" '{"op": "create", "type": "todo", "fields": {"title": "x"}}'
+check "a read-only token writes nothing" "403" "$CODE"
+agent POST agent-write "$ALL" '{"op": "update", "type": "exam", "id": "00000000-0000-4000-8000-00000000dead", "fields": {"room": "x"}}'
+check "an unknown id is not found" "404" "$CODE"
+agent GET agent-write "$ALL"
+check "agent-write takes POST" "405" "$CODE"
+request GET '/rest/v1/todos?select=id&title=eq.Hand%20in%20essay' "$A" ""
+ESSAY=$(jq -r '.[0].id' <<<"$BODY")
+agent POST agent-write "$ALL" '{"op": "complete", "type": "todo", "id": "'"$ESSAY"'"}'
+check "the agent ticks off a to-do" "200 true" "$CODE $(jq -r '.results[0].item.completed_at != null' <<<"$BODY")"
+request GET '/rest/v1/agent_activity?select=id,op,item_type,summary,token_name&order=created_at' "$A" ""
+check "the app lists what the agent changed, with the token's name" "true Muse (all)" \
+  "$(jq -r '"\(length >= 5) \(.[] | select(.op == "update") | .token_name)"' <<<"$BODY")"
+request POST /rest/v1/rpc/undo_agent_activity "$A" "{\"activity_id\": \"$(jq -r '.[] | select(.op == "update" and .item_type == "course") | .id' <<<"$BODY")\"}"
+check "the owner undoes the room change" "200" "$CODE"
+request GET "/rest/v1/courses?select=room&id=eq.$CALC" "$A" ""
+check "the course has its old room again" "A101" "$(jq -r '.[0].room' <<<"$BODY")"
+request GET '/rest/v1/agent_activity?select=id' "$B" ""
+check "another account sees none of it" "0" "$(jq length <<<"$BODY")"
+
 request GET '/rest/v1/agent_tokens?select=id,name&name=eq.Muse' "$A" ""
 request POST /rest/v1/rpc/revoke_agent_token "$A" "{\"token_id\": \"$(jq -r '.[0].id' <<<"$BODY")\"}"
 agent GET 'agent-read?view=today' "$READ"

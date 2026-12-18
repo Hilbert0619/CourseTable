@@ -39,7 +39,7 @@ jobs:
         run: deno test supabase/functions/_shared/agenda_test.ts
 
       # Only what the app and the agent talk to: Postgres, Auth (gotrue), the REST API (postgrest), Storage, the Edge
-      # Functions runtime (agent-read, agent-todo) and the gateway (kong).
+      # Functions runtime (agent-read, agent-todo, agent-write) and the gateway (kong).
       - name: Start Supabase
         run: supabase start -x realtime,imgproxy,studio,logflare,vector,supavisor,postgres-meta
 
@@ -61,7 +61,7 @@ jobs:
         run: |
           result=$(docker exec -i supabase_db_CourseTable psql -U postgres -At -F '|' < supabase/checks/deployed.sql)
           echo "$result"
-          test "$result" = "4801|4801|t|f|f|30|t|t|f|t"
+          test "$result" = "4801|4801|t|f|f|30|t|t|f|t|t|t|f"
           jq -e '.site_url as $app | .mailer_autoconfirm == false and (.uri_allow_list | contains($app))' supabase/remote-auth.json > /dev/null
           jq -e '.mailer_templates_confirmation_content | contains("{{ .Token }}")' supabase/remote-auth-code-emails.json > /dev/null
 

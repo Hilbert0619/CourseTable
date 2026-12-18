@@ -58,6 +58,10 @@ export async function rpc<T>(name: string, params: Record<string, unknown>): Pro
       throw new AgentError(403, "forbidden", error.message ?? "Not allowed");
     case "54000":
       throw new AgentError(429, "limit_reached", error.message ?? "Too many requests");
+    case "P0002":
+      throw new AgentError(404, "not_found", error.message ?? "Not found");
+    case "40001":
+      throw new AgentError(409, "conflict", error.message ?? "Changed at the same time: read it again and retry");
     case "22023":
     case "22P02":
     case "22007":

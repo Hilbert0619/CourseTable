@@ -56,3 +56,6 @@ verify_jwt = false
 
 [functions.agent-todo]
 verify_jwt = false
+
+[functions.agent-write]
+verify_jwt = false

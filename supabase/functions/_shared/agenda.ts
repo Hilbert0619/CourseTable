@@ -37,6 +37,7 @@ export interface Exam {
   id: string;
   name: string;
   course_id: string | null;
+  color?: number;
   day: string;
   start_time: string;
   end_time: string;
@@ -70,6 +71,8 @@ export interface FocusSession {
 
 export interface Snapshot {
   scopes: string[];
+  /** 0.8.1: the token's name and expiry. */
+  token?: { name: string; expires_at: string | null };
   term: Term | null;
   periods: Period[];
   courses: Course[];
@@ -439,5 +442,54 @@ export function focusView(snapshot: Snapshot, now: Date, days = 7) {
     focused_today: byDay[byDay.length - 1].focus_seconds > 0,
     by_day: byDay,
     sessions,
+  };
+}
+
+/** Exams from today on (and those of the last 30 days, `past`), each with its weekday, the week of term and how many
+ * days away it is; `next` is the first one not finished yet. */
+export function examsView(snapshot: Snapshot, now: Date) {
+  const timeZone = timeZoneOf(snapshot);
+  const local = localTime(now, timeZone);
+  const describe = (e: Exam) => {
+    const status = termStatus(snapshot.term, e.day);
+    const started = e.day < local.date || (e.day === local.date && minutes(e.start_time) <= local.minutes);
+    const finished = e.day < local.date || (e.day === local.date && minutes(e.end_time) <= local.minutes);
+    return {
+      ...e,
+      weekday: isoWeekday(e.day),
+      week: status.status === "in_progress" ? status.week : null,
+      days_until: daysBetween(local.date, e.day),
+      status: finished ? "finished" : started ? "in_progress" : "upcoming",
+    };
+  };
+  const all = [...snapshot.exams]
+    .sort((a, b) => a.day.localeCompare(b.day) || minutes(a.start_time) - minutes(b.start_time))
+    .map(describe);
+  const upcoming = all.filter((e) => e.status !== "finished");
+  return {
+    view: "exams",
+    date: local.date,
+    now: clock(local.minutes),
+    time_zone: timeZone,
+    next: upcoming[0] ?? null,
+    upcoming,
+    past: all.filter((e) => e.status === "finished"),
+  };
+}
+
+/** Everything the agent needs to edit the timetable: the term, the bell schedule, every course with its id, and what
+ * this token may change. */
+export function timetableView(snapshot: Snapshot, now: Date) {
+  const timeZone = timeZoneOf(snapshot);
+  const local = localTime(now, timeZone);
+  return {
+    view: "timetable",
+    date: local.date,
+    time_zone: timeZone,
+    term: termInfo(snapshot, local.date),
+    periods: snapshot.periods,
+    courses: [...snapshot.courses].sort((a, b) => a.weekday - b.weekday || a.start_period - b.start_period),
+    permissions: snapshot.scopes,
+    token_expires_at: snapshot.token?.expires_at ?? null,
   };
 }
