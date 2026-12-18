@@ -16,6 +16,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(VocabApp.self) private var vocab
     @Environment(PlannerModel.self) private var planner
+    @Environment(PlannerSync.self) private var cloudSync
     @State private var tab = Tab.today
     @Query(sort: \CourseRecord.createdAt) private var courseRecords: [CourseRecord]
     @Query private var settingsRecords: [SettingsRecord]
@@ -71,7 +72,24 @@ struct RootView: View {
         }
         // A focus session may have switched phase or ended while the app wasn't running.
         .onChange(of: scenePhase, initial: true) { _, phase in
-            if phase == .active { FocusEngine.shared.refresh() }
+            if phase == .active {
+                FocusEngine.shared.refresh()
+                // Cloud sync: what changed on other devices, or what the agent added (0.8.0).
+                Task { await cloudSync.syncNow() }
+            }
+        }
+        // The Words account is also the sync account: restore it at launch, not only on the Words tab.
+        .task { await vocab.start() }
+        .task(id: vocab.account) {
+            await cloudSync.setAccount(vocab.account)
+            if UITestLaunch.wantsSyncDemo && vocab.account != nil {
+                await cloudSync.setEnabled(true)
+            }
+        }
+        // Any edit to the timetable, exams, highlights, to-dos or focus history: sync a few seconds later.
+        .onChange(of: SyncTrigger(timetable: timetable, exams: exams, highlighted: Set(courseRecords.filter(\.isHighlighted).map(\.id)),
+                                  planner: planner.revision)) {
+            cloudSync.localChanged()
         }
         .task {
             if UITestLaunch.wantsFocusDemo {
@@ -93,6 +111,14 @@ struct RootView: View {
             }
         }
     }
+}
+
+/// What cloud sync watches for edits (`PlannerSync.localChanged`).
+private struct SyncTrigger: Equatable {
+    var timetable: Timetable
+    var exams: [Exam]
+    var highlighted: Set<UUID>
+    var planner: Int
 }
 
 /// What the course editor sheet is showing.

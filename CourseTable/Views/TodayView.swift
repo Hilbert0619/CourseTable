@@ -46,6 +46,9 @@ struct TodayView: View {
                 TodoEditorView(timetable: timetable, target: target, highlighted: {
                     if case .edit(let todo) = target { return planner.isHighlighted(todo.id) }
                     return false
+                }(), notes: {
+                    if case .edit(let todo) = target { return planner.notes(for: todo.id) }
+                    return ""
                 }())
             }
             .sheet(item: $editingExam) { target in
@@ -269,6 +272,20 @@ private struct TodoRow: View {
                     Text(verbatim: detail)
                         .font(.caption)
                         .foregroundStyle(todo.isMissingItsClass ? Color.orange : Color.secondary)
+                }
+                let notes = planner.notes(for: todo.id)
+                if !notes.isEmpty {
+                    Text(verbatim: notes)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+                // Added by the user's agent (agent-todo, 0.8.0).
+                if planner.isFromAgent(todo.id) {
+                    Label("From Muse", systemImage: "sparkle")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.purple)
+                        .accessibilityIdentifier("fromAgent")
                 }
             }
             Spacer(minLength: 0)

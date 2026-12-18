@@ -81,6 +81,8 @@ private struct SettingsForm: View {
 
             AISettingsSection()
 
+            CloudSyncSection()
+
             Section {
                 NavigationLink {
                     StorageView()

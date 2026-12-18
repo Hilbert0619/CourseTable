@@ -165,6 +165,16 @@
         }
       }
     },
+    "%lld changes to upload" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 项改动待上传"
+          }
+        }
+      }
+    },
     "%lld chats" : {
       "localizations" : {
         "en" : {
@@ -793,6 +803,16 @@
         }
       }
     },
+    "AI Agent Access" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 助手访问"
+          }
+        }
+      }
+    },
     "AI Help" : {
       "localizations" : {
         "zh-Hans" : {
@@ -859,6 +879,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AI 生成 · %@。导入前请逐一核对。"
+          }
+        }
+      }
+    },
+    "API Guide for Agents" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 助手接口说明"
           }
         }
       }
@@ -1029,6 +1059,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "加入收藏"
+          }
+        }
+      }
+    },
+    "Add to-dos" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加待办"
           }
         }
       }
@@ -1523,6 +1563,16 @@
         }
       }
     },
+    "Can add to-dos" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可添加待办"
+          }
+        }
+      }
+    },
     "Can't read the %@ “%@”." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1863,6 +1913,16 @@
         }
       }
     },
+    "Cloud Sync" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "云同步"
+          }
+        }
+      }
+    },
     "Collins" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2003,12 +2063,52 @@
         }
       }
     },
+    "Copied" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已拷贝"
+          }
+        }
+      }
+    },
     "Copy" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "拷贝"
+          }
+        }
+      }
+    },
+    "Copy Setup for Your Agent" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷贝给 AI 助手的设置"
+          }
+        }
+      }
+    },
+    "Copy Token" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷贝令牌"
+          }
+        }
+      }
+    },
+    "Copy it now and give it to your agent: you won't see it again. Treat it like a password." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请现在拷贝并交给 AI 助手：之后不会再显示。请像密码一样保管。"
           }
         }
       }
@@ -2089,6 +2189,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "课程"
+          }
+        }
+      }
+    },
+    "Create" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建"
           }
         }
       }
@@ -2901,6 +3011,16 @@
         }
       }
     },
+    "For your agent" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "给 AI 助手"
+          }
+        }
+      }
+    },
     "Forgot password?" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2995,6 +3115,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "星期五"
+          }
+        }
+      }
+    },
+    "From Muse" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自 Muse"
           }
         }
       }
@@ -3285,6 +3415,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "湖光"
+          }
+        }
+      }
+    },
+    "Last used %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@使用过"
           }
         }
       }
@@ -3907,6 +4047,16 @@
         }
       }
     },
+    "New Token" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建令牌"
+          }
+        }
+      }
+    },
     "New day starts at" : {
       "localizations" : {
         "zh-Hans" : {
@@ -4217,6 +4367,16 @@
         }
       }
     },
+    "No tokens" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有令牌"
+          }
+        }
+      }
+    },
     "No upcoming classes" : {
       "localizations" : {
         "zh-Hans" : {
@@ -4307,12 +4467,32 @@
         }
       }
     },
+    "Not used yet" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未使用"
+          }
+        }
+      }
+    },
     "Note, e.g. bring a calculator" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "备注，如：带计算器"
+          }
+        }
+      }
+    },
+    "Notes" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备注"
           }
         }
       }
@@ -4403,6 +4583,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "关闭"
+          }
+        }
+      }
+    },
+    "Offline. Changes are saved on this iPhone and will upload later." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "离线中。改动已保存在这台 iPhone 上，联网后会上传。"
           }
         }
       }
@@ -4917,6 +5107,16 @@
         }
       }
     },
+    "Read" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "读取"
+          }
+        }
+      }
+    },
     "Reading the text in the photo…" : {
       "localizations" : {
         "zh-Hans" : {
@@ -5207,6 +5407,56 @@
         }
       }
     },
+    "Revoke" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销"
+          }
+        }
+      }
+    },
+    "Revoke %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销 %@"
+          }
+        }
+      }
+    },
+    "Revoke this token?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销这个令牌？"
+          }
+        }
+      }
+    },
+    "Revoked" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已撤销"
+          }
+        }
+      }
+    },
+    "Revoked %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@撤销"
+          }
+        }
+      }
+    },
     "Rhythm" : {
       "localizations" : {
         "zh-Hans" : {
@@ -5367,6 +5617,16 @@
         }
       }
     },
+    "Send the token as \"Authorization: Bearer ctk_…\". Views: today, week, now (in class? next free time) and focus." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请求时带上 \"Authorization: Bearer ctk_…\"。视图：today（今天）、week（一周）、now（是否在上课、下一个空档）和 focus（专注）。"
+          }
+        }
+      }
+    },
     "Sent straight to your provider, never to our server" : {
       "localizations" : {
         "zh-Hans" : {
@@ -5493,6 +5753,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "退出登录"
+          }
+        }
+      }
+    },
+    "Sign in on the Words tab to sync your timetable, to-dos and focus history." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“单词”标签页登录后，即可同步课表、待办和专注记录。"
           }
         }
       }
@@ -5897,6 +6167,16 @@
         }
       }
     },
+    "Swipe a token to revoke it. A revoked token stops working at once." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左滑令牌即可撤销，撤销后立即失效。"
+          }
+        }
+      }
+    },
     "Swipe left on a period to delete it." : {
       "localizations" : {
         "zh-Hans" : {
@@ -5943,6 +6223,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "立即同步"
+          }
+        }
+      }
+    },
+    "Sync Timetable & To-Dos" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步课表和待办"
           }
         }
       }
@@ -6395,6 +6685,16 @@
         }
       }
     },
+    "The server isn't set up for sync yet." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器尚未开启同步。"
+          }
+        }
+      }
+    },
     "The sound keeps playing when you leave the app or lock your iPhone, and mixes with music. Recordings from Freesound, in the public domain (CC0)." : {
       "localizations" : {
         "zh-Hans" : {
@@ -6801,6 +7101,26 @@
         }
       }
     },
+    "Token Created" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "令牌已创建"
+          }
+        }
+      }
+    },
+    "Tokens" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "令牌"
+          }
+        }
+      }
+    },
     "Tomorrow" : {
       "localizations" : {
         "zh-Hans" : {
@@ -6897,6 +7217,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "星期二"
+          }
+        }
+      }
+    },
+    "Turn on Cloud Sync: your agent reads what is synced." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请打开云同步：AI 助手读取的是已同步的数据。"
           }
         }
       }
@@ -7191,6 +7521,16 @@
         }
       }
     },
+    "Who will use it, e.g. Muse." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "谁会使用它，例如 Muse。"
+          }
+        }
+      }
+    },
     "Why?" : {
       "localizations" : {
         "zh-Hans" : {
@@ -7391,6 +7731,36 @@
         }
       }
     },
+    "Your agent (such as Muse) can read your timetable, exams, to-dos and focus time to plan reminders around your classes. Give it a token below; you can revoke it at any time." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 AI 助手（例如 Muse）可以读取课表、考试、待办和专注时间，避开上课时间安排提醒。在下方给它一个令牌，随时可以撤销。"
+          }
+        }
+      }
+    },
+    "Your agent can no longer read your data with it." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 助手将无法再用它读取你的数据。"
+          }
+        }
+      }
+    },
+    "Your agent can then add to-dos, such as a reminder to hand in homework; they show here marked \"From Muse\". It can never change or delete anything." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启后 AI 助手可以添加待办，例如交作业提醒，在这里会标为“来自 Muse”。它无法修改或删除任何内容。"
+          }
+        }
+      }
+    },
     "Your computer's address on this Wi-Fi with the server's port and /v1, e.g. http://192.168.1.2:11434/v1 for Ollama or :1234/v1 for LM Studio." : {
       "localizations" : {
         "zh-Hans" : {
@@ -7407,6 +7777,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我的课程列表"
+          }
+        }
+      }
+    },
+    "Your courses, term, period times, exams, to-dos and focus history are kept in your account and stay on this iPhone too: it works offline and uploads later. Signing out keeps everything here." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "课程、学期、节次时间、考试、待办和专注记录会保存在你的账号中，同时也留在这台 iPhone 上：离线照常使用，联网后再上传。退出登录不会删除这里的数据。"
           }
         }
       }
@@ -7451,6 +7831,16 @@
         }
       }
     },
+    "Your new token" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新令牌"
+          }
+        }
+      }
+    },
     "Your own meaning" : {
       "localizations" : {
         "zh-Hans" : {
@@ -7477,6 +7867,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的提问直接从这台 iPhone 发送到你选择的服务商，适用其条款，费用从你在该服务商的账户中扣除。课程表的服务器不会看到这些内容。密钥只保存在这台 iPhone 的钥匙串中。"
+          }
+        }
+      }
+    },
+    "Your sign-in has expired. Sign in again on the Words tab." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录已过期，请在“单词”标签页重新登录。"
           }
         }
       }

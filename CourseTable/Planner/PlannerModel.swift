@@ -26,6 +26,12 @@ final class PlannerModel {
     private(set) var todos: [Todo] = []
     /// The to-dos with Highlight on (0.7.3): the flowing glow on Today.
     private(set) var highlightedTodoIDs: Set<UUID> = []
+    /// Notes of the to-dos that have them (0.8.0; the agent can send notes too).
+    private(set) var todoNotes: [UUID: String] = [:]
+    /// To-dos the user's agent (Muse) added through agent-todo (0.8.0).
+    private(set) var agentTodoIDs: Set<UUID> = []
+    /// Goes up with every change saved here: cloud sync looks for edits when it moves.
+    private(set) var revision = 0
     /// Ended focus sessions, newest first (the latest `recentSessionLimit`).
     private(set) var focusSessions: [FocusSessionSummary] = []
     /// How many focus sessions are stored in all.
@@ -64,6 +70,8 @@ final class PlannerModel {
         let records = (try? context.fetch(FetchDescriptor<TodoRecord>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
         todos = records.map(\.todo)
         highlightedTodoIDs = Set(records.filter(\.isHighlighted).map(\.id))
+        todoNotes = Dictionary(records.filter { !$0.notes.isEmpty }.map { ($0.id, $0.notes) }, uniquingKeysWith: { a, _ in a })
+        agentTodoIDs = Set(records.filter { $0.source == TodoSource.muse.rawValue }.map(\.id))
         var recent = FetchDescriptor<FocusSessionRecord>(sortBy: [SortDescriptor(\.startedAt, order: .reverse)])
         recent.fetchLimit = Self.recentSessionLimit
         focusSessions = ((try? context.fetch(recent)) ?? []).map(Self.summary)
@@ -72,8 +80,9 @@ final class PlannerModel {
 
     // MARK: - To-dos
 
-    /// Adds `todo`, or saves the changes to the one with its id; `highlighted` sets Highlight (nil keeps it).
-    func save(_ todo: Todo, highlighted: Bool? = nil) {
+    /// Adds `todo`, or saves the changes to the one with its id; `highlighted` sets Highlight and `notes` the notes
+    /// (nil keeps them).
+    func save(_ todo: Todo, highlighted: Bool? = nil, notes: String? = nil) {
         let title = todo.title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty else { return }
         var cleaned = todo
@@ -81,13 +90,18 @@ final class PlannerModel {
         if let record = record(for: todo.id) {
             record.update(from: cleaned)
             if let highlighted { record.isHighlighted = highlighted }
+            if let notes { record.notes = String(notes.prefix(2000)) }
         } else {
-            context.insert(TodoRecord(cleaned, isHighlighted: highlighted ?? false))
+            context.insert(TodoRecord(cleaned, isHighlighted: highlighted ?? false, notes: String((notes ?? "").prefix(2000))))
         }
         commit()
     }
 
     func isHighlighted(_ id: UUID) -> Bool { highlightedTodoIDs.contains(id) }
+
+    func notes(for id: UUID) -> String { todoNotes[id] ?? "" }
+
+    func isFromAgent(_ id: UUID) -> Bool { agentTodoIDs.contains(id) }
 
     func setDone(_ id: UUID, _ isDone: Bool) {
         guard let record = record(for: id), record.isDone != isDone else { return }
@@ -170,6 +184,13 @@ final class PlannerModel {
             Self.logger.error("Saving Planner.store failed: \(error.localizedDescription)")
         }
         reload()
+        revision += 1
+        WidgetSync.publishPlanner(self)
+    }
+
+    /// After cloud sync wrote downloaded rows into the store: show them, without counting them as edits.
+    func syncDidWrite() {
+        reload()
         WidgetSync.publishPlanner(self)
     }
 
@@ -202,6 +223,11 @@ final class PlannerModel {
             // With `-examDemo`, "Buy milk" is highlighted.
             let highlighted = UITestLaunch.wantsExamDemo && todo.timing == .anytime && !todo.isDone
             context.insert(TodoRecord(todo, isHighlighted: highlighted, createdAt: Date(timeIntervalSinceNow: Double(index - demo.count))))
+        }
+        if UITestLaunch.wantsSyncDemo {
+            // A to-do the agent added, with its notes.
+            let todo = Todo(title: chinese ? "背 50 个单词" : "Review 50 words", day: today, timing: .at(TimeOfDay(hour: 21, minute: 0)))
+            context.insert(TodoRecord(todo, notes: chinese ? "晚课后的空档" : "In the gap after the evening class", source: .muse))
         }
         commit()
     }

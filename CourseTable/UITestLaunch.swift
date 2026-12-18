@@ -22,6 +22,9 @@ enum UITestLaunch {
     /// Exams and highlights on top of the demo data (`-examDemo`): two exams ahead, one finished, a highlighted
     /// course and to-do.
     static let wantsExamDemo = isActive && ProcessInfo.processInfo.arguments.contains("-examDemo")
+    /// Cloud sync on with the in-memory server, an agent token ("Muse") and a to-do from the agent (`-syncDemo`, with
+    /// `-vocabDemo` for the account).
+    static let wantsSyncDemo = isActive && ProcessInfo.processInfo.arguments.contains("-syncDemo")
     /// Start a demo class Live Activity (`-liveActivityDemo before|during|switch`).
     static let liveActivityDemo = isActive ? UserDefaults.standard.string(forKey: "liveActivityDemo") : nil
     /// The app's appearance, `dark` or `light` (`-uiColorScheme dark`): setting the Simulator's from the test

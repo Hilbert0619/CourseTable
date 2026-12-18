@@ -1,5 +1,6 @@
 import Foundation
 import Supabase
+import CourseKit
 import VocabKit
 
 /// The real backend: Supabase Auth (email + password, email links back into the app) and the REST API
@@ -160,5 +161,57 @@ final class SupabaseBackend: VocabBackend {
     /// `2026-09-30T10:00:00.123Z`, as the REST API filters expect.
     private static func timestamp(_ date: Date) -> String {
         Date.ISO8601FormatStyle(includingFractionalSeconds: true).format(date)
+    }
+}
+
+// MARK: - Timetable and planner sync, agent tokens (0.8.0)
+
+extension SupabaseBackend: PlannerCloud {
+    func pull<Content: CloudContent>(_ type: Content.Type, after: Date?, from: Int, to: Int) async throws -> [CloudRow<Content>] {
+        var query = client.from(Content.table.rawValue).select()
+        if let after {
+            query = query.gt("updated_at", value: Self.timestamp(after))
+        }
+        return try await query.order("updated_at").range(from: from, to: to).execute().value
+    }
+
+    func push<Content: CloudContent>(_ rows: [CloudRow<Content>]) async throws {
+        guard !rows.isEmpty else { return }
+        try await client.from(Content.table.rawValue)
+            .upsert(rows, onConflict: Content.table.conflictColumns, returning: .minimal)
+            .execute()
+    }
+
+    func markDeleted(_ table: CloudTable, keys: [String], at date: Date) async throws {
+        guard !keys.isEmpty else { return }
+        try await client.from(table.rawValue)
+            .update(CloudTombstone(at: date), returning: .minimal)
+            .in(table.keyColumn, values: keys)
+            .execute()
+    }
+
+    func agentTokens() async throws -> [AgentToken] {
+        try await client.from("agent_tokens")
+            .select("id,name,prefix,scopes,created_at,last_used_at,revoked_at")
+            .order("created_at", ascending: false)
+            .execute()
+            .value
+    }
+
+    func createAgentToken(name: String, canAddTodos: Bool) async throws -> NewAgentToken {
+        struct Params: Encodable {
+            var token_name: String
+            var token_scopes: [String]
+        }
+        let rows: [NewAgentToken] = try await client
+            .rpc("create_agent_token", params: Params(token_name: name, token_scopes: canAddTodos ? [AgentToken.todoWriteScope] : []))
+            .execute()
+            .value
+        guard let token = rows.first else { throw URLError(.badServerResponse) }
+        return token
+    }
+
+    func revokeAgentToken(_ id: UUID) async throws {
+        try await client.rpc("revoke_agent_token", params: ["token_id": id.uuidString.lowercased()]).execute()
     }
 }

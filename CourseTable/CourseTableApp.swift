@@ -7,11 +7,13 @@ import CourseKit
 struct CourseTableApp: App {
     private let container: ModelContainer
     /// The Words tab: its own store (Vocabulary.store) and the vocabulary backend.
-    @State private var vocab = VocabApp.makeForLaunch()
+    @State private var vocab: VocabApp
     /// To-dos and focus history (Planner.store).
     @State private var planner: PlannerModel
     /// AI connections (keys in the Keychain), usage and saved answers.
     @State private var ai = AIStore.makeForLaunch()
+    /// Cloud sync of the timetable and planner, for the Words account (0.8.0).
+    @State private var cloudSync: PlannerSync
 
     init() {
         do {
@@ -29,6 +31,8 @@ struct CourseTableApp: App {
                 UserDefaults.standard.set(style.rawValue, forKey: AppAppearance.styleKey)
             }
         }
+        let vocab = VocabApp.makeForLaunch()
+        _vocab = State(initialValue: vocab)
         let planner = PlannerModel.makeForLaunch()
         if UITestLaunch.isActive && UITestLaunch.wantsDemoData {
             Persistence.insertDemoData(into: container.mainContext)
@@ -39,6 +43,7 @@ struct CourseTableApp: App {
             planner.insertDemoData(courses: courses, today: LocalDate(.now))
         }
         _planner = State(initialValue: planner)
+        _cloudSync = State(initialValue: PlannerSync.makeForLaunch(vocab: vocab, timetable: container, planner: planner))
         FocusEngine.shared.planner = planner
         PlannerModel.active = planner
         // The widgets get the to-dos and focus time also from before this version.
@@ -52,6 +57,7 @@ struct CourseTableApp: App {
                 .environment(vocab)
                 .environment(planner)
                 .environment(ai)
+                .environment(cloudSync)
                 // UI tests only (`-uiColorScheme`); nil follows the system.
                 .preferredColorScheme(UITestLaunch.colorScheme == "dark" ? .dark : UITestLaunch.colorScheme == "light" ? .light : nil)
         }
