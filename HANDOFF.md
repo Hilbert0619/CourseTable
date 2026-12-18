@@ -1,6 +1,37 @@
-# Session Handoff — CourseTable (iOS 0.8.0 built — cloud sync of the timetable and planner, AI agent access for Muse — backend deployed 2026-12-18, waiting for the owner's device test · Android StudyHour stopped 2026-11-30)
+# Session Handoff — CourseTable (iOS 0.8.1 built — Muse may add and edit to-dos, courses and exams per token, with Recent Changes and undo; background sync, exam room warnings, Overdue — its backend NOT deployed yet; 0.8.0 deployed 2026-12-18; device tests pending · Android StudyHour stopped 2026-11-30)
 
-Date: 2026-12-18 (iOS 0.8.0); Android stopped at 0.7.1 (2026-10-22) · Repo: `D:\Projects\CourseTable` → https://github.com/Hilbert0619/CourseTable (public), branch `main`
+Date: 2026-12-18 (iOS 0.8.1); Android stopped at 0.7.1 (2026-10-22) · Repo: `D:\Projects\CourseTable` → https://github.com/Hilbert0619/CourseTable (public), branch `main`
+
+## iOS 0.8.1: more permissions for Muse, and the owner's improvement list (backend not deployed; waiting for the owner)
+
+The owner's request of 2026-12-18: give Muse more permissions ("adding and modifying course and final exam
+information, etc.") plus the suggestions in `C:\Users\AI\Downloads\CourseTable-Muse接入需求.md` (now titled
+"0.8.1 改进建议"). Built as **0.8.1 (build 15)** on branch `ios-0.8.1` (worktree `D:\Projects\CourseTable-ios07`);
+design in [`docs/design-0.8.md`](docs/design-0.8.md) §5, the agent's guide [`docs/agent-api.md`](docs/agent-api.md)
+and now [`docs/agent-api.zh-CN.md`](docs/agent-api.zh-CN.md) (item 12).
+1. **Permissions per token** (migration `20261218100000_agent_write.sql`): `todo:write` (0.8.0), `todo:edit`
+   (edit/complete/reopen any to-do), `timetable:write` (courses, term, bell schedule), `exam:write`, `delete` (off
+   by default). Set when making a token, changeable on its screen (`update_agent_token`); tokens can **expire**
+   (7/30/90/365 days). 0.8.0 tokens keep exactly what they had.
+2. **`agent-write`** Edge Function → `agent_apply(token, operations, dry_run)`: up to 50 operations, all or nothing,
+   dry run, field checks with the app's ranges (unknown fields refused), warnings for overlaps, 300 changes and 50
+   agent to-dos a day, 404/409 errors. Values are normalised to what the phone keeps (term start → Monday; colours
+   0–9) so downloads aren't uploaded back. `agent-read` gains `view=exams` and `view=timetable`.
+3. **Recent Changes and undo**: `agent_activity` (90 days, owner read-only); `undo_agent_activity` restores the row
+   unless it changed since (CT001) or was undone (CT002). App: AI Agent Access → Recent Changes / All Changes, Undo
+   with a confirmation (sync, undo, sync).
+4. Improvement items: **background refresh** `io.github.hilbert0619.CourseTable.cloudSync` (syncs, then schedules
+   class reminders and to-do notifications) and to-dos pulled first; Settings shows the last sync and pending edits
+   together (1). **Exam room warning** in yellow on Today and Final Exams (`CourseKit/ExamRooms.swift`) (2). Today's
+   folded **Overdue** group with Move All to Today / Complete All / Delete All, swipe right to move one (3). Agent
+   completes to-dos (5), exams view (6), a confirmation before an account's first sync on this iPhone (10), token
+   expiry (11), the Chinese agent guide (12). Left for 0.9.0: repeating to-dos, class exceptions/holidays, widgets
+   for agent info, course templates in sync.
+- CI: Backend 50283251906 (pgTAP 154 incl. `06_agent_write` 49; Deno 11; smoke with every agent-write case; lint).
+  CourseKit 50285112904 (ExamRoomTests 5). iOS 50285096791 (PlannerSyncTests incl. the 4 new ones). Screenshots:
+  SCREENSHOTS_RUN.
+- **Not deployed**: the app works against the 0.8.0 backend except the new parts (permissions, Recent Changes, expiry
+  and undo fail with "the server isn't set up" style errors until `backend-deploy.yml` runs). Ask the owner first.
 
 ## iOS 0.8.0: cloud sync and the agent API for Muse (deployed; waiting for the owner's device test)
 
@@ -231,6 +262,29 @@ Handoff prompt A below picks up the owner's results.
 - **AI agent** ([`docs/ai-agent-spec.md`](docs/ai-agent-spec.md)), built 2026-10-15 as 0.5.0 (build 7) (IPA run
   38774424881); **the owner's device test passed with no major bugs** (2026-10-16). Android has both since 0.5.0.
 
+## iOS 0.8.1 test (owner)
+
+0. Deploy first (when the owner says so): `gh workflow run backend-deploy.yml` (applies `20261218100000_agent_write.sql`,
+   deploys agent-read, agent-todo and agent-write; its check now also wants `agent_can_write`, `activity_rls_on`).
+   Install `CourseTable-0.8.1.ipa` over 0.8.0 with iloader.
+1. AI Agent Access → New Token: the permission switches and Expires. Make "Muse" with Add and edit courses + Add and
+   edit exams + Edit and complete to-dos, expiring in 30 days. Its row shows the chips and "Expires …".
+2. On the computer (token in place of `ctk_…`):
+   `curl -H "Authorization: Bearer ctk_…" "https://prkvpkxrugvbmrwxehhs.supabase.co/functions/v1/agent-read?view=timetable"`
+   lists your courses with ids; `view=exams` the exams with days until each.
+3. `curl -X POST -H "Authorization: Bearer ctk_…" -H 'Content-Type: application/json' -d '{"op":"update","type":"course","id":"<a course id>","fields":{"room":"TEST 101"}}' https://prkvpkxrugvbmrwxehhs.supabase.co/functions/v1/agent-write`:
+   open the app: the course's room changed; Recent Changes says "Edited a course · <name> · Muse". Tap **Undo**: the
+   old room comes back.
+4. Add an exam the same way (`{"op":"create","type":"exam","fields":{"course_id":"…","day":"YYYY-MM-DD","start_time":"09:00","end_time":"11:00"}}`):
+   it appears in Final Exams with the course's room. Add a to-do on that day titled "考试 西6102": a yellow line under
+   the exam on Today and in Final Exams.
+5. A delete without the Delete switch answers 403; turn it on in the token's screen and it works; Undo brings it back.
+6. Close the app (don't open it), add a to-do with `agent-todo` for later today: does it arrive and notify without
+   opening the app? (Background refresh: iOS decides when; it may take hours. Settings → General → Background App
+   Refresh must be on.)
+7. Today: the Overdue group (if you have overdue to-dos): open it, Move All to Today / Complete All / Delete All.
+8. Sign out and into another account, turn on sync: it asks first.
+
 ## iOS 0.8.0 test (owner)
 
 The backend is deployed (2026-12-18). Install `CourseTable-0.8.0.ipa` over
@@ -427,21 +481,21 @@ Claude the OriginOS build (设置 → 系统升级) so the docs can record it.
 > Copy the block into a new Claude Code session opened in `D:\Projects\CourseTable`. **A** follows the owner's iOS
 > device test. **B** (Android) is retired since 2026-11-30 and kept only for the record.
 
-### A. The owner's results for iOS 0.8.0 (cloud sync, agent access), 0.7.3, 0.7.2 and 0.7.1
+### A. The owner's results for iOS 0.8.1 (agent permissions, undo), 0.8.0 (cloud sync, agent access), 0.7.3, 0.7.2 and 0.7.1
 
 ```
-[PROJECT HANDOFF] CourseTable — the owner's device test of iOS 0.8.0 (cloud sync of the timetable and planner; AI agent access for Muse: agent-read, agent-todo), 0.7.3 (no class-end countdown, Final Exams, Highlight with the flowing glow), 0.7.2 (compact island, To-Dos and Focus widgets) and 0.7.1 (the glass look; class reminders that always come): fix what I report
+[PROJECT HANDOFF] CourseTable — the owner's device test of iOS 0.8.1 (Muse may add/edit to-dos, courses, exams per token; Recent Changes with undo; background sync; exam room warnings; Overdue) and 0.8.0 (cloud sync of the timetable and planner; AI agent access for Muse: agent-read, agent-todo), 0.7.3 (no class-end countdown, Final Exams, Highlight with the flowing glow), 0.7.2 (compact island, To-Dos and Focus widgets) and 0.7.1 (the glass look; class reminders that always come): fix what I report
 
 ## Read first
-HANDOFF.md (status, the 0.8.0, 0.7.3, 0.7.2 and 0.7.1 checklists, facts, gotchas), docs/design-0.8.md and docs/agent-api.md (sync and the agent API), docs/design-0.7.md (§5 the glass look, §6 widgets and the compact island, §7 exams and Highlight),
+HANDOFF.md (status, the 0.8.1, 0.8.0, 0.7.3, 0.7.2 and 0.7.1 checklists, facts, gotchas), docs/design-0.8.md (§5 for 0.8.1) and docs/agent-api.md (sync and the agent API), docs/design-0.7.md (§5 the glass look, §6 widgets and the compact island, §7 exams and Highlight),
 docs/todos-focus-spec.md §1 (class alerts, changed 2026-10-21) and §7, README, spec/fixtures/README.md.
 
 ## Goal
-1. I tell you how the 0.8.0, 0.7.3, 0.7.2 and 0.7.1 checklists went (Muse's calls too) (light, dark, large text; Test in 1 Minute; real
+1. I tell you how the 0.8.1, 0.8.0, 0.7.3, 0.7.2 and 0.7.1 checklists went (Muse's calls too) (light, dark, large text; Test in 1 Minute; real
    classes overnight; exams and Highlight; the widgets in Default and Clear) with screenshots. Fix what I report: logic in CourseKit with tests first (CourseColors and SoftWallpaper readability
    stay tested; ClassActivityPlan also in android/core), then the app; compare LookUITests screenshots before and
    after every UI change.
-2. Bump to 0.8.1 (build 15) if anything changed, build the IPA, save it to C:\Users\AI\Downloads\CourseTable\, give
+2. Bump to 0.8.2 (build 16) if anything changed, build the IPA, save it to C:\Users\AI\Downloads\CourseTable\, give
    me a short checklist for what changed.
 
 ## Decided with me — don't reverse; ask if unsure
@@ -455,9 +509,10 @@ No countdown to the end of class in the Live Activity (progress bar only); "Star
 Final exams: listed and drawn like courses but standing out (the flowing Siri-style glow), no exam notifications.
 Highlight for courses and to-dos uses the same glow. Android (StudyHour) is no longer maintained: iOS only.
 Cloud sync (0.8.0): off until turned on per account, the phone is the source of truth, newest edit wins by edited_at,
-soft deletes, signing out keeps local data. Muse uses tokens (option A of the request), read-only unless "Can add
-to-dos"; the agent can never change or delete; no service-role key in the functions; deploying the backend only
-when I say so.
+soft deletes, signing out keeps local data. Muse uses tokens (option A of the request); since 0.8.1 each token has
+permissions the owner switches on (add/edit to-dos, courses with term and periods, exams; delete separately, off by
+default), may expire, and every agent change is logged and undoable in Recent Changes; no service-role key in the
+functions; deploying the backend only when I say so.
 Soft pastel course blocks by default, Solid as a setting; the accent colour unchanged. Wallpapers come from Supabase
 (table focus_wallpapers + public bucket wallpapers). Storage never clears the timetable, unfinished to-dos, Words
 progress or AI connections. Everything in docs/ai-spec.md §1 and
@@ -554,6 +609,12 @@ Short report at the end of each step with run links.
   key to it needs one uninstall on the phone (data can move by CSV export).
 
 ## Gotchas learned
+
+- 0.8.1: `supabase db lint --fail-on warning` (plpgsql_check) flags helpers marked IMMUTABLE that RAISE or cast
+  (use STABLE), a declared variable a FOR loop also declares, and `text[] := '{}'` (write `'{}'::text[]`). In Chinese
+  "撤销" is both Revoke and Undo: UI tests tell the confirmations apart by "撤销 " (Revoke + name) vs "撤销：" (Undo).
+  A Postgres write the stamp trigger drops leaves `RETURNING … INTO` fields null: agent_apply_one turns that into 409.
+  A dry run is a sub-block that raises a private SQLSTATE (CT000) after the writes; plpgsql variables keep the results.
 
 - 0.8.0: an `.accessibilityIdentifier` on a row's stack is given to every text inside it, so a UI test can't find a
   child by its own identifier: look it up by its label. A `Toggle` in a Form on iOS 26 only flips when the tap lands

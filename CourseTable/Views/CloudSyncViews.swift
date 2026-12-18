@@ -361,8 +361,8 @@ private struct AgentChangeRow: View {
                     .accessibilityIdentifier("undoAgentChange")
             }
         }
+        // No identifier on the row: it would replace the Undo button's own.
         .padding(.vertical, 2)
-        .accessibilityIdentifier("agentChange-\(change.summary)")
         .confirmationDialog(Text("Undo this change?"), isPresented: $confirming, titleVisibility: .visible) {
             Button("Undo \(change.title)") { Task { await undo() } }
             Button("Cancel", role: .cancel) {}

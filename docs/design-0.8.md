@@ -95,13 +95,13 @@ Today shows notes and **From Muse** under to-dos the agent added.
 
 ## 5. 0.8.1: more for the agent, and the owner's improvement list
 
-Asked for by the owner on 2026-12-19: give Muse more permissions ("adding and modifying course and final exam
+Asked for by the owner on 2026-12-18: give Muse more permissions ("adding and modifying course and final exam
 information, etc."), plus the suggestions in `CourseTable-Muse接入需求.md` (now "0.8.1 改进建议": items 1–3 and 12
 for 0.8.1, 4–8 for 0.9.0). Built: the permissions, items 1, 2, 3, 5 (agent completes to-dos), 6 (exams view), 10
 (account switch), 11 (token expiry; last used was already shown) and 12. Left for 0.9.0: repeating to-dos (4),
 class exceptions and holidays (7), Home Screen widgets for this (8), course templates in sync (9).
 
-**Permissions (`supabase/migrations/20261219100000_agent_write.sql`).** Tokens keep `scopes`; new ones are
+**Permissions (`supabase/migrations/20261218100000_agent_write.sql`).** Tokens keep `scopes`; new ones are
 `todo:edit`, `timetable:write` (courses, the term, the bell schedule), `exam:write` and `delete`. Existing 0.8.0
 tokens keep exactly what they had (no silent widening). The owner sets them per token when making it and can change
 them later (`update_agent_token`); `expires_at` (`create_agent_token(…, expires_in_days)`) ends a token. Deleting is

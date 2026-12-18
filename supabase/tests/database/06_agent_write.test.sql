@@ -1,4 +1,4 @@
--- The agent's writes (20261219100000_agent_write.sql): permissions per token, checks on every field, all-or-nothing
+-- The agent's writes (20261218100000_agent_write.sql): permissions per token, checks on every field, all-or-nothing
 -- batches and dry runs, the term and the bell schedule, expiry, the activity log and undo.
 begin;
 select plan(49);

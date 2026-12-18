@@ -2,7 +2,7 @@ import Foundation
 import CourseKit
 
 /// What a token lets the agent change, besides reading (0.8.1; `todo:write` since 0.8.0). The server's names
-/// (`agent_tokens.scopes`, supabase/migrations/20261219100000_agent_write.sql).
+/// (`agent_tokens.scopes`, supabase/migrations/20261218100000_agent_write.sql).
 enum AgentScope: String, CaseIterable, Codable, Hashable, Identifiable, Sendable {
     case todoWrite = "todo:write"
     case todoEdit = "todo:edit"
