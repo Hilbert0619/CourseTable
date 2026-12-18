@@ -56,7 +56,10 @@ final class CloudSyncUITests: XCTestCase {
             XCTAssertTrue(name.waitForExistence(timeout: 5))
             name.tap()
             name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 12) + "Muse Planner")
-            app.switches["agentCanAddTodos"].tap()
+            // The switch itself, at the row's trailing edge (a tap on the row's middle lands on the label).
+            let canAdd = app.switches["agentCanAddTodos"]
+            canAdd.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+            XCTAssertEqual(canAdd.value as? String, "1", "Can add to-dos didn't turn on")
             snapshot(app, variant, "4-new-token")
             app.buttons["createAgentToken"].tap()
             let value = app.staticTexts["newTokenValue"]

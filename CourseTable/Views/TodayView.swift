@@ -282,9 +282,12 @@ private struct TodoRow: View {
                 }
                 // Added by the user's agent (agent-todo, 0.8.0).
                 if planner.isFromAgent(todo.id) {
-                    Label("From Muse", systemImage: "sparkle")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.purple)
+                    HStack(spacing: 3) {
+                        Image(systemName: "sparkle")
+                        Text("From Muse")
+                    }
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.purple)
                 }
             }
             Spacer(minLength: 0)

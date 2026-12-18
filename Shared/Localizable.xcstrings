@@ -3424,7 +3424,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@使用过"
+            "value" : "上次使用：%@"
           }
         }
       }
@@ -5452,7 +5452,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@撤销"
+            "value" : "已撤销 · %@"
           }
         }
       }
