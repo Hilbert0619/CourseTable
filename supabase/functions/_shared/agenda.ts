@@ -300,12 +300,16 @@ export function freeSlots(snapshot: Snapshot, date: string, options: Options, fr
 // ---------------------------------------------------------------------------------------------
 // Views.
 
+/** The term on `date`, always with the same fields (null where they don't apply), so agents can rely on its shape. */
 function termInfo(snapshot: Snapshot, date: string) {
+  const status = termStatus(snapshot.term, date);
   return {
     name: snapshot.term?.name ?? null,
     start_date: snapshot.term ? startOfWeek(snapshot.term.start_date) : null,
     total_weeks: snapshot.term?.weeks ?? null,
-    ...termStatus(snapshot.term, date),
+    status: status.status,
+    week: status.status === "in_progress" ? status.week : null,
+    days_until_start: status.status === "not_started" ? status.days_until_start : null,
   };
 }
 
