@@ -25,7 +25,12 @@ final class CloudSyncUITests: XCTestCase {
             let app = launch(variant)
 
             // Today: the agent's to-do, with its notes.
-            let fromAgent = app.descendants(matching: .any)["fromAgent"]
+            // The row's identifier covers its texts, so the label is found by its words.
+            let fromAgent = app.staticTexts.matching(NSPredicate(format: "label == 'From Muse' OR label == '来自 Muse'")).firstMatch
+            for _ in 0..<6 where !fromAgent.exists {
+                app.swipeUp()
+                Thread.sleep(forTimeInterval: 0.5)
+            }
             XCTAssertTrue(fromAgent.waitForExistence(timeout: 10), "No to-do marked From Muse")
             snapshot(app, variant, "1-today-agent-todo")
 

@@ -285,7 +285,6 @@ private struct TodoRow: View {
                     Label("From Muse", systemImage: "sparkle")
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(.purple)
-                        .accessibilityIdentifier("fromAgent")
                 }
             }
             Spacer(minLength: 0)
