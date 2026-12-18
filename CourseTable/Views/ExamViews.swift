@@ -132,6 +132,8 @@ struct ExamRow: View {
     let exam: Exam
     let now: Moment
     var showsDate = true
+    /// To-dos of that day naming another room (0.8.1): shown in yellow, to check the official notice.
+    var roomWarnings: [ExamRoomMismatch] = []
 
     var body: some View {
         let distance = exam.distance(at: now)
@@ -169,6 +171,11 @@ struct ExamRow: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(3)
                 }
+                if !finished {
+                    ForEach(roomWarnings) { warning in
+                        ExamRoomWarning(warning: warning)
+                    }
+                }
             }
             Spacer(minLength: 0)
         }
@@ -180,10 +187,31 @@ struct ExamRow: View {
     }
 }
 
+/// "To-do “考场改到西6102？” says 西6102, not 西4104. Check the official notice." (0.8.1)
+struct ExamRoomWarning: View {
+    let warning: ExamRoomMismatch
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(.yellow)
+            Text("To-do “\(warning.todoTitle)” says \(warning.todoRoom), not \(warning.examRoom). Check the official notice.")
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.caption.weight(.medium))
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .background(Color.yellow.opacity(0.2), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .padding(.top, 2)
+        .accessibilityIdentifier("examRoomWarning")
+    }
+}
+
 /// Timetable → Final Exams: the exams ahead (glowing) and those done; add, edit, delete, or jump to an exam's week.
 struct ExamListView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(PlannerModel.self) private var planner
     @Query(sort: \ExamRecord.createdAt) private var records: [ExamRecord]
 
     let timetable: Timetable
@@ -198,6 +226,8 @@ struct ExamListView: View {
                 let now = Moment(timeline.date)
                 let upcoming = Exam.upcoming(exams, at: now)
                 let finished = Exam.finished(exams, at: now)
+                let warnings = ExamRooms.mismatches(exams: upcoming, todos: planner.todos, notes: planner.todoNotes,
+                                                    courses: timetable.courses)
                 List {
                     if exams.isEmpty {
                         Section {
@@ -221,7 +251,7 @@ struct ExamListView: View {
                     if !upcoming.isEmpty {
                         Section("Upcoming") {
                             ForEach(upcoming) { exam in
-                                row(exam, now: now)
+                                row(exam, now: now, warnings: warnings.filter { $0.examID == exam.id })
                                     .flowingRowCard()
                             }
                         }
@@ -258,8 +288,8 @@ struct ExamListView: View {
         }
     }
 
-    private func row(_ exam: Exam, now: Moment) -> some View {
-        ExamRow(exam: exam, now: now)
+    private func row(_ exam: Exam, now: Moment, warnings: [ExamRoomMismatch] = []) -> some View {
+        ExamRow(exam: exam, now: now, roomWarnings: warnings)
             .onTapGesture { editing = .edit(exam) }
             .swipeActions {
                 Button("Delete", role: .destructive) { delete(exam.id) }

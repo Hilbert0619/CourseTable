@@ -71,13 +71,18 @@ private struct TodayContent: View {
     let edit: (TodoEditorTarget) -> Void
     let editExam: (Exam) -> Void
     @Environment(\.highlightedCourses) private var highlightedCourses
+    @Environment(PlannerModel.self) private var planner
     @AppStorage(AppAppearance.styleKey) private var style = AppAppearance.defaultStyle
+    @State private var showsOverdue = false
+    @State private var confirmingDeleteOverdue = false
 
     var body: some View {
         let isToday = day == now.day
         let agenda = timetable.agenda(on: day, todos: todos)
         let nowAndNext = timetable.currentAndNext(at: now)
         let dayExams = Exam.on(day, in: exams)
+        let roomWarnings = ExamRooms.mismatches(exams: dayExams, todos: todos, notes: planner.todoNotes, courses: timetable.courses)
+        let overdue = isToday ? Todo.overdue(todos, today: now.day) : []
         List {
             Section {
                 DayHeader(day: day, isToday: isToday, status: timetable.semester.status(on: day).summary, pickDay: pickDay, today: now.day,
@@ -97,12 +102,68 @@ private struct TodayContent: View {
             if !dayExams.isEmpty {
                 Section("Exams") {
                     ForEach(dayExams) { exam in
-                        ExamRow(exam: exam, now: now, showsDate: false)
+                        ExamRow(exam: exam, now: now, showsDate: false, roomWarnings: roomWarnings.filter { $0.examID == exam.id })
                             .modifier(HighlightCard(isOn: exam.distance(at: now) != .finished))
                             .onTapGesture { editExam(exam) }
                     }
                     .glassRows(style)
                 }
+            }
+
+            // To-dos left from earlier days (0.8.1): folded away until opened, with actions for all of them.
+            if !overdue.isEmpty {
+                Section {
+                    Button {
+                        withAnimation { showsOverdue.toggle() }
+                    } label: {
+                        HStack {
+                            Image(systemName: "clock.badge.exclamationmark")
+                                .foregroundStyle(.orange)
+                            Text("\(overdue.count) overdue to-dos")
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                                .rotationEffect(.degrees(showsOverdue ? 90 : 0))
+                        }
+                    }
+                    .accessibilityIdentifier("overdueToggle")
+                    if showsOverdue {
+                        ForEach(overdue) { todo in
+                            TodoRow(todo: timetable.resolve(todo), timetable: timetable, edit: edit, showsDate: true)
+                        }
+                    }
+                } header: {
+                    HStack {
+                        Text("Overdue")
+                        Spacer()
+                        Menu {
+                            Button {
+                                planner.move(overdue.map(\.id), to: now.day, in: timetable)
+                            } label: {
+                                Label("Move All to Today", systemImage: "arrow.forward.circle")
+                            }
+                            Button {
+                                planner.setDone(overdue.map(\.id))
+                            } label: {
+                                Label("Complete All", systemImage: "checkmark.circle")
+                            }
+                            Button(role: .destructive) {
+                                confirmingDeleteOverdue = true
+                            } label: {
+                                Label("Delete All…", systemImage: "trash")
+                            }
+                        } label: {
+                            Image(systemName: "ellipsis.circle")
+                                .font(.body)
+                        }
+                        .textCase(nil)
+                        .accessibilityLabel(Text("Overdue Actions"))
+                        .accessibilityIdentifier("overdueActions")
+                    }
+                }
+                .glassRows(style)
             }
 
             if !agenda.anytime.isEmpty {
@@ -155,6 +216,12 @@ private struct TodayContent: View {
 
         }
         .tabBackground(style)
+        .confirmationDialog(Text("Delete \(overdue.count) overdue to-dos?"), isPresented: $confirmingDeleteOverdue,
+                            titleVisibility: .visible) {
+            Button("Delete All", role: .destructive) { planner.delete(overdue.map(\.id)) }
+                .accessibilityIdentifier("confirmDeleteOverdue")
+            Button("Cancel", role: .cancel) {}
+        }
     }
 
     /// Classes of another day are all past or all ahead.
@@ -248,6 +315,8 @@ private struct TodoRow: View {
     let edit: (TodoEditorTarget) -> Void
     /// Listed right under its class: the time line says "After class".
     var isUnderItsClass = false
+    /// In the Overdue group: its day comes first ("Mon, Dec 14 · 12:00").
+    var showsDate = false
     @Environment(PlannerModel.self) private var planner
 
     var body: some View {
@@ -299,11 +368,26 @@ private struct TodoRow: View {
         .swipeActions {
             Button("Delete", role: .destructive) { planner.delete(todo.id) }
         }
+        .swipeActions(edge: .leading) {
+            if showsDate {
+                Button {
+                    planner.move([todo.id], to: LocalDate(.now), in: timetable)
+                } label: {
+                    Label("Today", systemImage: "arrow.forward.circle")
+                }
+                .tint(.blue)
+            }
+        }
         .accessibilityIdentifier("todo-\(todo.todo.title)")
     }
 
     /// "12:00", "After class · 09:40", "After Calculus · 09:40", or a note that its class isn't on that day.
     private var detail: String? {
+        if showsDate {
+            let date = todo.todo.day.date().formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+            if case .at(let time) = todo.todo.timing { return "\(date) · \(time)" }
+            return date
+        }
         if todo.isMissingItsClass {
             if case .afterClass(let courseID) = todo.todo.timing,
                let course = timetable.courses.first(where: { $0.id == courseID }) {

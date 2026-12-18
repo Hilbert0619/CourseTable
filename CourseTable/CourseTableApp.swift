@@ -66,6 +66,10 @@ struct CourseTableApp: App {
         .backgroundTask(.appRefresh(ClassLiveActivities.cleanupTaskID)) {
             await ClassLiveActivities.endFinished()
         }
+        // Cloud sync while the app isn't open (0.8.1): to-dos the agent added arrive, with their notifications.
+        .backgroundTask(.appRefresh(PlannerSync.refreshTaskID)) {
+            await cloudSync.backgroundRefresh(vocab: vocab)
+        }
     }
 }
 

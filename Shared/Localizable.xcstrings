@@ -459,6 +459,34 @@
         }
       }
     },
+    "%lld overdue to-dos" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld overdue to-do"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld overdue to-dos"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 条逾期待办"
+          }
+        }
+      }
+    },
     "%lld photos · %@" : {
       "localizations" : {
         "en" : {
@@ -883,6 +911,16 @@
         }
       }
     },
+    "API Guide (Chinese)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API 指南（中文）"
+          }
+        }
+      }
+    },
     "API Guide for Agents" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1043,6 +1081,26 @@
         }
       }
     },
+    "Add and edit courses" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加和编辑课程"
+          }
+        }
+      }
+    },
+    "Add and edit exams" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加和编辑考试"
+          }
+        }
+      }
+    },
     "Add at least one period." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1093,12 +1151,52 @@
         }
       }
     },
+    "Added a course" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加了课程"
+          }
+        }
+      }
+    },
+    "Added a to-do" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加了待办"
+          }
+        }
+      }
+    },
+    "Added an exam" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加了考试"
+          }
+        }
+      }
+    },
     "Address" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "地址"
+          }
+        }
+      }
+    },
+    "Adds to-dos" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加待办"
           }
         }
       }
@@ -1173,6 +1271,16 @@
         }
       }
     },
+    "All Changes" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部改动"
+          }
+        }
+      }
+    },
     "All Sessions" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1199,6 +1307,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的所有答题记录、词表和设置都将从服务器和这台 iPhone 上删除，且无法恢复。"
+          }
+        }
+      }
+    },
+    "Allowed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许"
+          }
+        }
+      }
+    },
+    "Already undone." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已经撤销过了。"
           }
         }
       }
@@ -1623,6 +1751,46 @@
         }
       }
     },
+    "Change times and notes, or tick off what you finished." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修改时间和备注，或勾掉已经做完的事。"
+          }
+        }
+      }
+    },
+    "Changed the period times" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修改了作息时间"
+          }
+        }
+      }
+    },
+    "Changed the term" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修改了学期"
+          }
+        }
+      }
+    },
+    "Changes show up after the next sync. Deleting is off unless you turn it on; every change can be undone in Recent Changes." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改动会在下次同步后出现。删除默认关闭，需要你手动打开；每次改动都能在「最近改动」里撤销。"
+          }
+        }
+      }
+    },
     "Check" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1993,12 +2161,32 @@
         }
       }
     },
+    "Complete All" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部完成"
+          }
+        }
+      }
+    },
     "Completed To-Dos" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "已完成的待办"
+          }
+        }
+      }
+    },
+    "Completed a to-do" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成了待办"
           }
         }
       }
@@ -2213,6 +2401,16 @@
         }
       }
     },
+    "Created" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建时间"
+          }
+        }
+      }
+    },
     "Daily new words and reviews scheduled for you, synced across your devices. Studying works offline too." : {
       "localizations" : {
         "zh-Hans" : {
@@ -2229,6 +2427,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日期"
+          }
+        }
+      }
+    },
+    "Dates, times, rooms and seats of your final exams." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期末考试的日期、时间、教室和座位。"
           }
         }
       }
@@ -2273,6 +2481,34 @@
         }
       }
     },
+    "Delete %lld overdue to-dos?" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete %lld overdue to-do?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete %lld overdue to-dos?"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除 %lld 条逾期待办？"
+          }
+        }
+      }
+    },
     "Delete Account" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2289,6 +2525,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除账户…"
+          }
+        }
+      }
+    },
+    "Delete All" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部删除"
+          }
+        }
+      }
+    },
+    "Delete All…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部删除…"
           }
         }
       }
@@ -2401,12 +2657,62 @@
         }
       }
     },
+    "Delete to-dos, courses and exams" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除待办、课程和考试"
+          }
+        }
+      }
+    },
     "Delete your account?" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除你的账户？"
+          }
+        }
+      }
+    },
+    "Deleted a course" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除了课程"
+          }
+        }
+      }
+    },
+    "Deleted a to-do" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除了待办"
+          }
+        }
+      }
+    },
+    "Deleted an exam" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除了考试"
+          }
+        }
+      }
+    },
+    "Deletes" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可删除"
           }
         }
       }
@@ -2591,6 +2897,56 @@
         }
       }
     },
+    "Edit and complete to-dos" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑和完成待办"
+          }
+        }
+      }
+    },
+    "Edited a course" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修改了课程"
+          }
+        }
+      }
+    },
+    "Edited a to-do" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修改了待办"
+          }
+        }
+      }
+    },
+    "Edited an exam" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修改了考试"
+          }
+        }
+      }
+    },
+    "Edits to-dos" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改待办"
+          }
+        }
+      }
+    },
     "Email" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2751,6 +3107,16 @@
         }
       }
     },
+    "Everything on this iPhone (courses, exams, to-dos, focus history) is added to this account, and what the account already has comes here. If you used another account on this iPhone, its timetable is added too." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 iPhone 上的课程、考试、待办和专注记录会并入这个账号，账号里已有的内容也会同步到这里。如果这台 iPhone 之前登录过别的账号，那个账号的课表也会一并并入。"
+          }
+        }
+      }
+    },
     "Exam" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2797,6 +3163,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "退出全屏"
+          }
+        }
+      }
+    },
+    "Expired %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已过期 · %@"
+          }
+        }
+      }
+    },
+    "Expires" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到期"
+          }
+        }
+      }
+    },
+    "Expires %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 到期"
           }
         }
       }
@@ -3359,12 +3755,62 @@
         }
       }
     },
+    "In 30 days" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 天后"
+          }
+        }
+      }
+    },
+    "In 7 days" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 天后"
+          }
+        }
+      }
+    },
+    "In 90 days" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "90 天后"
+          }
+        }
+      }
+    },
+    "In a year" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一年后"
+          }
+        }
+      }
+    },
     "In progress" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "进行中"
+          }
+        }
+      }
+    },
+    "Including the term dates and the period times." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包括学期日期和作息时间。"
           }
         }
       }
@@ -3385,6 +3831,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "国际"
+          }
+        }
+      }
+    },
+    "It was changed again since, so it can't be undone." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之后又被改过，无法撤销。"
           }
         }
       }
@@ -3415,6 +3871,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "湖光"
+          }
+        }
+      }
+    },
+    "Last used" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次使用"
           }
         }
       }
@@ -3777,6 +4243,16 @@
         }
       }
     },
+    "Make changes" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修改数据"
+          }
+        }
+      }
+    },
     "Mark My Essay" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3917,6 +4393,16 @@
         }
       }
     },
+    "Move All to Today" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部移到今天"
+          }
+        }
+      }
+    },
     "Multiple choice" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3983,6 +4469,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "待复习：今天到期。即将复习：%lld 天内到期。稳定：更晚到期。"
+          }
+        }
+      }
+    },
+    "Never" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永不"
           }
         }
       }
@@ -4517,6 +5013,16 @@
         }
       }
     },
+    "Nothing yet" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有"
+          }
+        }
+      }
+    },
     "Notifications for Course Table are turned off." : {
       "localizations" : {
         "zh-Hans" : {
@@ -4753,6 +5259,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "其他缓存文件"
+          }
+        }
+      }
+    },
+    "Overdue" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "逾期"
+          }
+        }
+      }
+    },
+    "Overdue Actions" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "逾期待办操作"
           }
         }
       }
@@ -5117,6 +5643,26 @@
         }
       }
     },
+    "Read only" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只读"
+          }
+        }
+      }
+    },
+    "Read timetable, exams, to-dos and focus time" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "读取课表、考试、待办和专注时间"
+          }
+        }
+      }
+    },
     "Reading the text in the photo…" : {
       "localizations" : {
         "zh-Hans" : {
@@ -5133,6 +5679,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "回忆并自评"
+          }
+        }
+      }
+    },
+    "Recent Changes" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近改动"
           }
         }
       }
@@ -5183,6 +5739,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "提醒"
+          }
+        }
+      }
+    },
+    "Reminders such as handing in homework, marked From Muse." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比如交作业的提醒，会标上「来自 Muse」。"
           }
         }
       }
@@ -5243,6 +5809,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重命名词表"
+          }
+        }
+      }
+    },
+    "Reopened a to-do" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打开了待办"
           }
         }
       }
@@ -5427,6 +6003,16 @@
         }
       }
     },
+    "Revoke Token" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销令牌"
+          }
+        }
+      }
+    },
     "Revoke this token?" : {
       "localizations" : {
         "zh-Hans" : {
@@ -5453,6 +6039,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已撤销 · %@"
+          }
+        }
+      }
+    },
+    "Revoked or Expired" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已撤销或已过期"
           }
         }
       }
@@ -5623,6 +6219,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请求时带上 \"Authorization: Bearer ctk_…\"。视图：today（今天）、week（一周）、now（是否在上课、下一个空档）和 focus（专注）。"
+          }
+        }
+      }
+    },
+    "Send the token as \"Authorization: Bearer ctk_…\". Views: today, week, now, focus, exams and timetable." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请求时带上「Authorization: Bearer ctk_…」。视图：today、week、now、focus、exams 和 timetable。"
           }
         }
       }
@@ -6237,6 +6843,16 @@
         }
       }
     },
+    "Sync with %@?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与 %@ 同步？"
+          }
+        }
+      }
+    },
     "Synced %@" : {
       "localizations" : {
         "zh-Hans" : {
@@ -6253,6 +6869,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在同步…"
+          }
+        }
+      }
+    },
+    "Tap a token to change what it may do. Swipe to revoke it: a revoked token stops working at once." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点令牌可修改它的权限；左滑可撤销，撤销后立即失效。"
           }
         }
       }
@@ -7041,6 +7667,16 @@
         }
       }
     },
+    "To-do “%@” says %@, not %@. Check the official notice." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "待办「%@」写的是 %@，不是 %@。请以正式通知为准。"
+          }
+        }
+      }
+    },
     "Today" : {
       "localizations" : {
         "zh-Hans" : {
@@ -7097,6 +7733,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天、课表、专注和单词显示在下面选的背景上，卡片和按钮是玻璃质感。"
+          }
+        }
+      }
+    },
+    "Token" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "令牌"
           }
         }
       }
@@ -7221,6 +7867,16 @@
         }
       }
     },
+    "Turn On Sync" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开同步"
+          }
+        }
+      }
+    },
     "Turn on Cloud Sync: your agent reads what is synced." : {
       "localizations" : {
         "zh-Hans" : {
@@ -7277,6 +7933,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "撤销"
+          }
+        }
+      }
+    },
+    "Undo %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销：%@"
+          }
+        }
+      }
+    },
+    "Undo this change?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销这次改动？"
           }
         }
       }
@@ -7501,6 +8177,26 @@
         }
       }
     },
+    "What was there before comes back on all your devices." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原来的内容会在你所有设备上恢复。"
+          }
+        }
+      }
+    },
+    "What your agent added, edited, completed or deleted. Undo puts back what was there before, on all your devices." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "助手添加、修改、完成或删除的内容。撤销会在你所有设备上恢复原来的样子。"
+          }
+        }
+      }
+    },
     "What's Sent" : {
       "localizations" : {
         "zh-Hans" : {
@@ -7691,6 +8387,16 @@
         }
       }
     },
+    "You can undo any change in Recent Changes." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任何改动都能在「最近改动」里撤销。"
+          }
+        }
+      }
+    },
     "You get a notification at that time, or when the class ends. A class's to-dos also show in its Live Activity." : {
       "localizations" : {
         "zh-Hans" : {
@@ -7731,12 +8437,32 @@
         }
       }
     },
+    "Your agent (such as Muse) can read your timetable, exams, to-dos and focus time to plan around your classes. Choose for each token what else it may change: every change is listed below, and you can undo it." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的助手（比如 Muse）可以读取课表、考试、待办和专注时间，围绕上课时间来安排。你可以为每个令牌选择它还能改什么：每次改动都会列在下面，并且都能撤销。"
+          }
+        }
+      }
+    },
     "Your agent (such as Muse) can read your timetable, exams, to-dos and focus time to plan reminders around your classes. Give it a token below; you can revoke it at any time." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的 AI 助手（例如 Muse）可以读取课表、考试、待办和专注时间，避开上课时间安排提醒。在下方给它一个令牌，随时可以撤销。"
+          }
+        }
+      }
+    },
+    "Your agent can no longer read or change your data with it." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "助手将无法再用它读取或修改你的数据。"
           }
         }
       }

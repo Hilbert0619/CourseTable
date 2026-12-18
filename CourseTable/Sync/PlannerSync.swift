@@ -1,3 +1,4 @@
+import BackgroundTasks
 import Foundation
 import Observation
 import OSLog
@@ -9,8 +10,8 @@ import CourseKit
 ///
 /// The phone's stores stay the source of truth and everything works offline. A sync finds what changed here by
 /// comparing every row with what the server last had (`CloudLedger`), downloads what changed elsewhere (newest edit
-/// wins), then uploads the rest. It runs when the app opens or comes back, 5 seconds after an edit, and from the
-/// Sync Now button; after a failure it tries again later.
+/// wins), then uploads the rest. It runs when the app opens or comes back, 5 seconds after an edit, from the
+/// Sync Now button, and (0.8.1) in a background refresh when iOS grants one; after a failure it tries again later.
 @MainActor
 @Observable
 final class PlannerSync {
@@ -41,6 +42,11 @@ final class PlannerSync {
     var now: () -> Date = { .now }
 
     static let pageSize = 1000
+    /// The background refresh (Info.plist `BGTaskSchedulerPermittedIdentifiers`): fetches what the agent added while
+    /// the app wasn't open and schedules its notifications (0.8.1).
+    static let refreshTaskID = "io.github.hilbert0619.CourseTable.cloudSync"
+    /// How soon after a sync to ask for the next background refresh; iOS decides when it really runs.
+    static let refreshInterval: TimeInterval = 30 * 60
     static let batchSize = 500
     static let debounceSeconds: Double = 5
 
@@ -64,6 +70,10 @@ final class PlannerSync {
     }
 
     var isEnabled: Bool { ledger.isEnabled }
+
+    /// Turning sync on would merge this iPhone's timetable with the account for the first time: Settings asks first
+    /// (another account may have used this phone before, 0.8.1).
+    var isFirstSyncForAccount: Bool { account != nil && ledger.lastSyncAt == nil }
 
     // MARK: - Account and switch
 
@@ -135,6 +145,7 @@ final class PlannerSync {
             lastSync = ledger.lastSyncAt
             failures = 0
             phase = .idle
+            scheduleBackgroundRefresh()
         } catch {
             Self.logger.error("Sync failed: \(error.localizedDescription)")
             failures += 1
@@ -164,10 +175,47 @@ final class PlannerSync {
         if text.contains("PGRST205") || text.contains("Could not find the table") {
             return String(localized: "The server isn't set up for sync yet.")
         }
+        if text.contains("CT001") || text.contains("changed since") {
+            return String(localized: "It was changed again since, so it can't be undone.")
+        }
+        if text.contains("CT002") || text.contains("already undone") {
+            return String(localized: "Already undone.")
+        }
         if text.contains("JWT") || text.contains("401") {
             return String(localized: "Your sign-in has expired. Sign in again on the Words tab.")
         }
         return error.localizedDescription
+    }
+
+    // MARK: - Background refresh (0.8.1)
+
+    /// Asks iOS to wake the app in a while to sync (a background app refresh: iOS picks the time, from what it learns
+    /// of how the app is used; it may be hours, and never while Background App Refresh is off).
+    func scheduleBackgroundRefresh() {
+        guard account != nil, ledger.isEnabled, !UITestLaunch.isActive else { return }
+        let request = BGAppRefreshTaskRequest(identifier: Self.refreshTaskID)
+        request.earliestBeginDate = now().addingTimeInterval(Self.refreshInterval)
+        do {
+            try BGTaskScheduler.shared.submit(request)
+        } catch {
+            Self.logger.info("No background refresh: \(error.localizedDescription)")
+        }
+    }
+
+    /// The background refresh: restore the account if the app was launched for it, sync, then schedule the
+    /// notifications of what arrived (class reminders and to-dos; Live Activities need the app in front).
+    func backgroundRefresh(vocab: VocabApp) async {
+        if account == nil, let restored = await vocab.backend.restoreAccount() {
+            await setAccount(restored) // syncs, if sync is on for it
+        } else {
+            await sync()
+        }
+        scheduleBackgroundRefresh()
+        let timetable = Persistence.timetable(settings: settings(), courses: courseRecords())
+        let defaults = UserDefaults.standard
+        let lead = defaults.object(forKey: ReminderSettings.leadMinutesKey) as? Int ?? ReminderSettings.defaultLeadMinutes
+        await ClassReminders.sync(timetable: timetable, enabled: defaults.bool(forKey: ReminderSettings.enabledKey), leadMinutes: lead)
+        await TodoReminders.sync(timetable: timetable, todos: planner.todos)
     }
 
     // MARK: - Local rows
@@ -216,6 +264,11 @@ final class PlannerSync {
     // MARK: - Download
 
     private func pullAll(account: Account) async throws {
+        // To-dos first: what the agent added should arrive even if the rest of the sync fails (0.8.1).
+        var plannerWrote = try await pull(CloudTodo.self) { row in self.apply(row) }
+        if plannerContext.hasChanges { try plannerContext.save() }
+        if plannerWrote { planner.syncDidWrite() }
+
         _ = try await pull(CloudTerm.self) { row in
             // The app keeps one term: take the account's (deleting the term isn't something the app does).
             guard row.content.id == account.id, !row.isDeleted, let semester = row.content.semester else { return }
@@ -234,8 +287,7 @@ final class PlannerSync {
         _ = try await pull(CloudExam.self) { row in self.apply(row) }
         try saveTimetable()
 
-        var plannerWrote = try await pull(CloudTodo.self) { row in self.apply(row) }
-        plannerWrote = try await pull(CloudFocus.self) { row in self.apply(row) } || plannerWrote
+        plannerWrote = try await pull(CloudFocus.self) { row in self.apply(row) }
         if plannerContext.hasChanges { try plannerContext.save() }
         if plannerWrote { planner.syncDidWrite() }
     }

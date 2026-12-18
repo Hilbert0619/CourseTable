@@ -117,6 +117,36 @@ final class PlannerModel {
         commit()
     }
 
+    // MARK: - Overdue to-dos (0.8.1)
+
+    /// Ticks off several to-dos at once (Today → Overdue → Complete All).
+    func setDone(_ ids: [UUID]) {
+        let ids = Set(ids)
+        for record in (try? context.fetch(FetchDescriptor<TodoRecord>())) ?? [] where ids.contains(record.id) && !record.isDone {
+            var todo = record.todo
+            todo.isDone = true
+            record.update(from: todo)
+        }
+        commit()
+    }
+
+    /// Moves to-dos to `day`, keeping their time (Today → Overdue → Move All to Today).
+    func move(_ ids: [UUID], to day: LocalDate, in timetable: Timetable) {
+        let ids = Set(ids)
+        for record in (try? context.fetch(FetchDescriptor<TodoRecord>())) ?? [] where ids.contains(record.id) {
+            record.update(from: timetable.moved(record.todo, to: day))
+        }
+        commit()
+    }
+
+    func delete(_ ids: [UUID]) {
+        let ids = Set(ids)
+        for record in (try? context.fetch(FetchDescriptor<TodoRecord>())) ?? [] where ids.contains(record.id) {
+            context.delete(record)
+        }
+        commit()
+    }
+
     private func record(for id: UUID) -> TodoRecord? {
         try? context.fetch(FetchDescriptor<TodoRecord>(predicate: #Predicate { $0.id == id })).first
     }
@@ -223,6 +253,19 @@ final class PlannerModel {
             // With `-examDemo`, "Buy milk" is highlighted.
             let highlighted = UITestLaunch.wantsExamDemo && todo.timing == .anytime && !todo.isDone
             context.insert(TodoRecord(todo, isHighlighted: highlighted, createdAt: Date(timeIntervalSinceNow: Double(index - demo.count))))
+        }
+        if UITestLaunch.wantsOverdueDemo {
+            // Three to-dos left from earlier days (Today's Overdue group, 0.8.1).
+            let old = chinese ? [("交读书笔记", -1), ("预习第五章", -3), ("取回借书证", -36)] : [("Hand in reading notes", -1),
+                                                                                           ("Read chapter 5", -3), ("Pick up the library card", -36)]
+            for (title, days) in old {
+                context.insert(TodoRecord(Todo(title: title, day: today.adding(days: days)), createdAt: Date(timeIntervalSinceNow: Double(days * 86_400))))
+            }
+        }
+        if UITestLaunch.wantsExamDemo {
+            // A to-do naming another room than the exam's (the room warning, 0.8.1).
+            let room = chinese ? "考场改到西6102？" : "Exam room changed to W6102?"
+            context.insert(TodoRecord(Todo(title: room, day: Persistence.examDemoSecondDay(today: today)), createdAt: .now))
         }
         if UITestLaunch.wantsSyncDemo {
             // A to-do the agent added, with its notes.

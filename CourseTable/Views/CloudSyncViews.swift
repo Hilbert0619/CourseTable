@@ -3,14 +3,23 @@ import UIKit
 import CourseKit
 
 /// Settings → Cloud Sync (0.8.0): sync the timetable, exams, to-dos and focus history with the Words account, and
-/// give the user's agent (Muse) access (docs/agent-api.md).
+/// give the user's agent (Muse) access (docs/agent-api.md). 0.8.1: what each token may change, and Recent Changes.
 struct CloudSyncSection: View {
     @Environment(PlannerSync.self) private var sync
+    @State private var confirmingFirstSync = false
+
+    private var accountEmail: String { sync.account?.email ?? "" }
 
     var body: some View {
         Section {
             if let account = sync.account {
-                Toggle(isOn: Binding(get: { sync.isEnabled }, set: { on in Task { await sync.setEnabled(on) } })) {
+                Toggle(isOn: Binding(get: { sync.isEnabled }, set: { on in
+                    if on && sync.isFirstSyncForAccount {
+                        confirmingFirstSync = true
+                    } else {
+                        Task { await sync.setEnabled(on) }
+                    }
+                })) {
                     Label("Sync Timetable & To-Dos", systemImage: "arrow.triangle.2.circlepath")
                 }
                 .accessibilityIdentifier("cloudSyncToggle")
@@ -44,9 +53,17 @@ struct CloudSyncSection: View {
         } footer: {
             Text("Your courses, term, period times, exams, to-dos and focus history are kept in your account and stay on this iPhone too: it works offline and uploads later. Signing out keeps everything here.")
         }
+        .confirmationDialog(Text("Sync with \(accountEmail)?"), isPresented: $confirmingFirstSync, titleVisibility: .visible) {
+            Button("Turn On Sync") { Task { await sync.setEnabled(true) } }
+                .accessibilityIdentifier("confirmFirstSync")
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Everything on this iPhone (courses, exams, to-dos, focus history) is added to this account, and what the account already has comes here. If you used another account on this iPhone, its timetable is added too.")
+        }
     }
 }
 
+/// "Synced 2 min ago", with the edits still waiting for upload (0.8.1: both at once).
 private struct SyncStatusText: View {
     @Environment(PlannerSync.self) private var sync
 
@@ -59,34 +76,41 @@ private struct SyncStatusText: View {
                 .foregroundStyle(.red)
                 .multilineTextAlignment(.trailing)
         default:
-            if sync.pendingCount > 0 {
-                Text("\(sync.pendingCount) changes to upload")
-            } else if let lastSync = sync.lastSync {
-                Text(lastSync, format: .relative(presentation: .named))
-                    .accessibilityIdentifier("syncUpToDate")
-            } else {
-                Text("Not synced yet")
+            VStack(alignment: .trailing, spacing: 2) {
+                if let lastSync = sync.lastSync {
+                    Text("Synced \(lastSync.formatted(.relative(presentation: .named)))")
+                        .accessibilityIdentifier("syncUpToDate")
+                } else {
+                    Text("Not synced yet")
+                }
+                if sync.pendingCount > 0 {
+                    Text("\(sync.pendingCount) changes to upload")
+                        .font(.caption)
+                }
             }
         }
     }
 }
 
-/// Settings → Cloud Sync → AI Agent Access: tokens the user's agent calls agent-read (and agent-todo) with.
+/// Settings → Cloud Sync → AI Agent Access: the tokens the user's agent calls the API with, what each may change, and
+/// what the agent changed (Recent Changes, with undo).
 struct AgentAccessView: View {
     @Environment(PlannerSync.self) private var sync
     @State private var tokens: [AgentToken] = []
+    @State private var changes: [AgentActivity] = []
     @State private var loading = true
     @State private var problem: String?
     @State private var creating = false
     @State private var revoking: AgentToken?
 
-    private var active: [AgentToken] { tokens.filter { !$0.isRevoked } }
-    private var revoked: [AgentToken] { tokens.filter(\.isRevoked) }
+    private var active: [AgentToken] { tokens.filter(\.isActive) }
+    private var inactive: [AgentToken] { tokens.filter { !$0.isActive } }
+    static let recentCount = 5
 
     var body: some View {
         Form {
             Section {
-                Text("Your agent (such as Muse) can read your timetable, exams, to-dos and focus time to plan reminders around your classes. Give it a token below; you can revoke it at any time.")
+                Text("Your agent (such as Muse) can read your timetable, exams, to-dos and focus time to plan around your classes. Choose for each token what else it may change: every change is listed below, and you can undo it.")
                     .font(.callout)
                 if !sync.isEnabled {
                     Label("Turn on Cloud Sync: your agent reads what is synced.", systemImage: "exclamationmark.triangle")
@@ -103,13 +127,17 @@ struct AgentAccessView: View {
                         .foregroundStyle(.secondary)
                 }
                 ForEach(active) { token in
-                    TokenRow(token: token)
-                        .swipeActions {
-                            Button("Revoke", role: .destructive) { revoking = token }
-                        }
-                        .contextMenu {
-                            Button("Revoke", systemImage: "xmark.circle", role: .destructive) { revoking = token }
-                        }
+                    NavigationLink {
+                        AgentTokenView(token: token, revoked: { Task { await load() } })
+                    } label: {
+                        TokenRow(token: token)
+                    }
+                    .swipeActions {
+                        Button("Revoke", role: .destructive) { revoking = token }
+                    }
+                    .contextMenu {
+                        Button("Revoke", systemImage: "xmark.circle", role: .destructive) { revoking = token }
+                    }
                 }
                 Button {
                     creating = true
@@ -124,13 +152,35 @@ struct AgentAccessView: View {
                 if let problem {
                     Text(verbatim: problem).foregroundStyle(.red)
                 } else {
-                    Text("Swipe a token to revoke it. A revoked token stops working at once.")
+                    Text("Tap a token to change what it may do. Swipe to revoke it: a revoked token stops working at once.")
                 }
             }
 
-            if !revoked.isEmpty {
-                Section("Revoked") {
-                    ForEach(revoked) { token in
+            Section {
+                if changes.isEmpty {
+                    Text("Nothing yet")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(changes.prefix(Self.recentCount)) { change in
+                    AgentChangeRow(change: change, undone: { Task { await load() } })
+                }
+                if changes.count > Self.recentCount {
+                    NavigationLink {
+                        AgentChangesView()
+                    } label: {
+                        Text("All Changes")
+                    }
+                    .accessibilityIdentifier("allAgentChanges")
+                }
+            } header: {
+                Text("Recent Changes")
+            } footer: {
+                Text("What your agent added, edited, completed or deleted. Undo puts back what was there before, on all your devices.")
+            }
+
+            if !inactive.isEmpty {
+                Section("Revoked or Expired") {
+                    ForEach(inactive) { token in
                         TokenRow(token: token)
                     }
                 }
@@ -138,14 +188,17 @@ struct AgentAccessView: View {
 
             Section {
                 AddressRow(title: "Read", url: AgentAPI.read)
-                AddressRow(title: "Add to-dos", url: AgentAPI.todo)
+                AddressRow(title: "Make changes", url: AgentAPI.write)
                 Link(destination: URL(string: "https://github.com/Hilbert0619/CourseTable/blob/main/docs/agent-api.md")!) {
                     Label("API Guide for Agents", systemImage: "book")
+                }
+                Link(destination: URL(string: "https://github.com/Hilbert0619/CourseTable/blob/main/docs/agent-api.zh-CN.md")!) {
+                    Label("API Guide (Chinese)", systemImage: "book")
                 }
             } header: {
                 Text("For your agent")
             } footer: {
-                Text("Send the token as \"Authorization: Bearer ctk_…\". Views: today, week, now (in class? next free time) and focus.")
+                Text("Send the token as \"Authorization: Bearer ctk_…\". Views: today, week, now, focus, exams and timetable.")
             }
         }
         .paperBackground()
@@ -169,7 +222,7 @@ struct AgentAccessView: View {
                 }
             }
         } message: { _ in
-            Text("Your agent can no longer read your data with it.")
+            Text("Your agent can no longer read or change your data with it.")
         }
     }
 
@@ -181,6 +234,7 @@ struct AgentAccessView: View {
         loading = true
         do {
             tokens = try await sync.cloud.agentTokens()
+            changes = try await sync.cloud.agentActivity(limit: Self.recentCount + 1)
             problem = nil
         } catch {
             problem = PlannerSync.message(for: error)
@@ -193,25 +247,18 @@ private struct TokenRow: View {
     let token: AgentToken
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack {
-                Text(verbatim: token.name)
-                    .font(.headline)
-                if token.canAddTodos {
-                    Text("Can add to-dos")
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Color.purple.opacity(0.15), in: Capsule())
-                        .foregroundStyle(.purple)
-                }
-            }
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: token.name)
+                .font(.headline)
+            PermissionChips(permissions: token.permissions)
             Text(verbatim: "\(token.prefix)…")
                 .font(.caption.monospaced())
                 .foregroundStyle(.secondary)
             Group {
                 if let revokedAt = token.revokedAt {
                     Text("Revoked \(revokedAt.formatted(.relative(presentation: .named)))")
+                } else if let expiresAt = token.expiresAt, token.isExpired() {
+                    Text("Expired \(expiresAt.formatted(.relative(presentation: .named)))")
                 } else if let lastUsedAt = token.lastUsedAt {
                     Text("Last used \(lastUsedAt.formatted(.relative(presentation: .named)))")
                 } else {
@@ -220,10 +267,283 @@ private struct TokenRow: View {
             }
             .font(.caption)
             .foregroundStyle(.secondary)
+            if token.isActive, let expiresAt = token.expiresAt {
+                Text("Expires \(expiresAt.formatted(date: .abbreviated, time: .omitted))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
-        .opacity(token.isRevoked ? 0.6 : 1)
+        .opacity(token.isActive ? 1 : 0.6)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("agentToken-\(token.name)")
+    }
+}
+
+/// "Read only", or what the token may change, as small purple chips.
+private struct PermissionChips: View {
+    let permissions: [AgentScope]
+
+    var body: some View {
+        if permissions.isEmpty {
+            chip(Text("Read only"), color: .secondary)
+        } else {
+            // Tokens with many permissions take two lines.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 4) {
+                    ForEach(permissions) { chip(Text($0.badge), color: .purple) }
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 4) {
+                        ForEach(permissions.prefix(3)) { chip(Text($0.badge), color: .purple) }
+                    }
+                    HStack(spacing: 4) {
+                        ForEach(permissions.dropFirst(3)) { chip(Text($0.badge), color: .purple) }
+                    }
+                }
+            }
+        }
+    }
+
+    private func chip(_ text: Text, color: Color) -> some View {
+        text
+            .font(.caption2.weight(.semibold))
+            .lineLimit(1)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(color.opacity(0.15), in: Capsule())
+            .foregroundStyle(color)
+    }
+}
+
+/// One change the agent made: what, which item, which token and when, and Undo.
+private struct AgentChangeRow: View {
+    @Environment(PlannerSync.self) private var sync
+    let change: AgentActivity
+    let undone: () -> Void
+    @State private var confirming = false
+    @State private var working = false
+    @State private var problem: String?
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: change.symbol)
+                .font(.title3)
+                .foregroundStyle(change.isUndone ? Color.secondary : Color.purple)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: change.title)
+                    .font(.subheadline.weight(.semibold))
+                    .strikethrough(change.isUndone)
+                if !change.summary.isEmpty {
+                    Text(verbatim: change.summary)
+                        .font(.subheadline)
+                        .lineLimit(2)
+                }
+                Text(verbatim: "\(change.tokenName) · \(change.createdAt.formatted(.relative(presentation: .named)))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                if let problem {
+                    Text(verbatim: problem)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
+            }
+            Spacer(minLength: 0)
+            if change.isUndone {
+                Text("Undone")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            } else if working {
+                ProgressView()
+            } else {
+                Button("Undo") { confirming = true }
+                    .buttonStyle(.borderless)
+                    .font(.subheadline.weight(.semibold))
+                    .accessibilityIdentifier("undoAgentChange")
+            }
+        }
+        .padding(.vertical, 2)
+        .accessibilityIdentifier("agentChange-\(change.summary)")
+        .confirmationDialog(Text("Undo this change?"), isPresented: $confirming, titleVisibility: .visible) {
+            Button("Undo \(change.title)") { Task { await undo() } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("What was there before comes back on all your devices.")
+        }
+    }
+
+    private func undo() async {
+        working = true
+        do {
+            // Take the agent's change first, so this iPhone's copy doesn't win over the undo.
+            await sync.syncNow()
+            try await sync.cloud.undoAgentActivity(change.id)
+            await sync.syncNow()
+            problem = nil
+            undone()
+        } catch {
+            problem = PlannerSync.message(for: error)
+        }
+        working = false
+    }
+}
+
+/// Every change the agent made in the last 90 days, newest first, by day.
+struct AgentChangesView: View {
+    @Environment(PlannerSync.self) private var sync
+    @State private var changes: [AgentActivity] = []
+    @State private var problem: String?
+
+    var body: some View {
+        List {
+            if let problem {
+                Text(verbatim: problem).foregroundStyle(.red)
+            }
+            ForEach(days, id: \.self) { day in
+                Section {
+                    ForEach(changes.filter { Calendar.current.startOfDay(for: $0.createdAt) == day }) { change in
+                        AgentChangeRow(change: change, undone: { Task { await load() } })
+                    }
+                } header: {
+                    Text(day.formatted(date: .complete, time: .omitted))
+                }
+            }
+        }
+        .paperBackground()
+        .navigationTitle("Recent Changes")
+        .navigationBarTitleDisplayMode(.inline)
+        .task { await load() }
+        .refreshable { await load() }
+    }
+
+    private var days: [Date] {
+        Array(Set(changes.map { Calendar.current.startOfDay(for: $0.createdAt) })).sorted(by: >)
+    }
+
+    private func load() async {
+        do {
+            changes = try await sync.cloud.agentActivity(limit: 300)
+            problem = nil
+        } catch {
+            problem = PlannerSync.message(for: error)
+        }
+    }
+}
+
+/// A token: what it may change (saved as soon as a switch moves), when it expires, and Revoke.
+struct AgentTokenView: View {
+    @Environment(PlannerSync.self) private var sync
+    @Environment(\.dismiss) private var dismiss
+    let token: AgentToken
+    let revoked: () -> Void
+    @State private var permissions: Set<AgentScope>
+    @State private var problem: String?
+    @State private var confirmingRevoke = false
+
+    init(token: AgentToken, revoked: @escaping () -> Void) {
+        self.token = token
+        self.revoked = revoked
+        _permissions = State(initialValue: Set(token.permissions))
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                LabeledContent("Token") {
+                    Text(verbatim: "\(token.prefix)…").font(.callout.monospaced())
+                }
+                LabeledContent("Created") {
+                    Text(token.createdAt.formatted(date: .abbreviated, time: .shortened))
+                }
+                LabeledContent("Last used") {
+                    if let lastUsedAt = token.lastUsedAt {
+                        Text(lastUsedAt.formatted(.relative(presentation: .named)))
+                    } else {
+                        Text("Not used yet")
+                    }
+                }
+                LabeledContent("Expires") {
+                    if let expiresAt = token.expiresAt {
+                        Text(expiresAt.formatted(date: .abbreviated, time: .omitted))
+                    } else {
+                        Text("Never")
+                    }
+                }
+            }
+
+            PermissionsSection(permissions: Binding(get: { permissions }, set: { save($0) }))
+
+            if let problem {
+                Section {
+                    Text(verbatim: problem).foregroundStyle(.red)
+                }
+            }
+
+            Section {
+                Button("Revoke Token", role: .destructive) { confirmingRevoke = true }
+                    .accessibilityIdentifier("revokeAgentToken")
+            }
+        }
+        .paperBackground()
+        .navigationTitle(Text(verbatim: token.name))
+        .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog(Text("Revoke this token?"), isPresented: $confirmingRevoke, titleVisibility: .visible) {
+            Button("Revoke \(token.name)", role: .destructive) {
+                Task {
+                    do {
+                        try await sync.cloud.revokeAgentToken(token.id)
+                        revoked()
+                        dismiss()
+                    } catch {
+                        problem = PlannerSync.message(for: error)
+                    }
+                }
+            }
+        } message: {
+            Text("Your agent can no longer read or change your data with it.")
+        }
+    }
+
+    private func save(_ new: Set<AgentScope>) {
+        let old = permissions
+        permissions = new
+        Task {
+            do {
+                try await sync.cloud.updateAgentToken(token.id, scopes: new)
+                problem = nil
+            } catch {
+                permissions = old
+                problem = PlannerSync.message(for: error)
+            }
+        }
+    }
+}
+
+/// The switches for what a token may change (new token and token screen).
+private struct PermissionsSection: View {
+    @Binding var permissions: Set<AgentScope>
+
+    var body: some View {
+        Section {
+            Label("Read timetable, exams, to-dos and focus time", systemImage: "eye")
+                .foregroundStyle(.secondary)
+            ForEach(AgentScope.allCases) { scope in
+                Toggle(isOn: Binding(get: { permissions.contains(scope) }, set: { on in
+                    if on { permissions.insert(scope) } else { permissions.remove(scope) }
+                })) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Label { Text(scope.title) } icon: { Image(systemName: scope.symbol) }
+                        Text(scope.detail)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .accessibilityIdentifier("agentPermission-\(scope.rawValue)")
+            }
+        } header: {
+            Text("Allowed")
+        } footer: {
+            Text("Changes show up after the next sync. Deleting is off unless you turn it on; every change can be undone in Recent Changes.")
+        }
     }
 }
 
@@ -255,12 +575,35 @@ private struct AddressRow: View {
     }
 }
 
-/// Makes a token: its name and whether the agent may add to-dos, then the token itself, shown this once.
+/// How long a new token works.
+private enum TokenLifetime: Int, CaseIterable, Identifiable {
+    case never = 0
+    case week = 7
+    case month = 30
+    case quarter = 90
+    case year = 365
+
+    var id: Int { rawValue }
+    var days: Int? { self == .never ? nil : rawValue }
+
+    var label: Text {
+        switch self {
+        case .never: Text("Never")
+        case .week: Text("In 7 days")
+        case .month: Text("In 30 days")
+        case .quarter: Text("In 90 days")
+        case .year: Text("In a year")
+        }
+    }
+}
+
+/// Makes a token: its name, what it may change and when it expires, then the token itself, shown this once.
 struct NewAgentTokenView: View {
     @Environment(PlannerSync.self) private var sync
     @Environment(\.dismiss) private var dismiss
     @State private var name = "Muse"
-    @State private var canAddTodos = false
+    @State private var permissions: Set<AgentScope> = []
+    @State private var lifetime = TokenLifetime.never
     @State private var created: NewAgentToken?
     @State private var working = false
     @State private var problem: String?
@@ -300,11 +643,12 @@ struct NewAgentTokenView: View {
                     } footer: {
                         Text("Who will use it, e.g. Muse.")
                     }
+                    PermissionsSection(permissions: $permissions)
                     Section {
-                        Toggle("Can add to-dos", isOn: $canAddTodos)
-                            .accessibilityIdentifier("agentCanAddTodos")
-                    } footer: {
-                        Text("Your agent can then add to-dos, such as a reminder to hand in homework; they show here marked \"From Muse\". It can never change or delete anything.")
+                        Picker("Expires", selection: $lifetime) {
+                            ForEach(TokenLifetime.allCases) { $0.label.tag($0) }
+                        }
+                        .accessibilityIdentifier("agentTokenExpiry")
                     }
                     if let problem {
                         Section {
@@ -340,7 +684,7 @@ struct NewAgentTokenView: View {
         working = true
         do {
             created = try await sync.cloud.createAgentToken(name: String(name.trimmingCharacters(in: .whitespaces).prefix(60)),
-                                                            canAddTodos: canAddTodos)
+                                                            scopes: permissions, expiresInDays: lifetime.days)
             problem = nil
         } catch {
             problem = PlannerSync.message(for: error)
@@ -348,16 +692,21 @@ struct NewAgentTokenView: View {
         working = false
     }
 
-    /// What to paste into the agent's settings: the token, the addresses and an example request.
+    /// What to paste into the agent's settings: the token, what it may do, the addresses and an example request.
     private func setupText(for token: NewAgentToken) -> String {
+        let scopes = Set(token.scopes.compactMap(AgentScope.init(rawValue:)))
         var lines = [
             "CourseTable agent access",
             "Token: \(token.token)",
-            "Read: GET \(AgentAPI.read.absoluteString)?view=today|week|now|focus",
             "Header: Authorization: Bearer \(token.token)",
+            "Read: GET \(AgentAPI.read.absoluteString)?view=today|week|now|focus|exams|timetable",
         ]
-        if token.scopes.contains(AgentToken.todoWriteScope) {
-            lines.append("Add a to-do: POST \(AgentAPI.todo.absoluteString) {\"title\": \"…\", \"due_date\": \"YYYY-MM-DD\", \"due_time\": \"HH:MM\"}")
+        if !scopes.isEmpty {
+            lines.append("Allowed changes: \(AgentScope.allCases.filter(scopes.contains).map(\.rawValue).joined(separator: ", "))")
+            lines.append("Change: POST \(AgentAPI.write.absoluteString) {\"op\": \"create|update|complete|reopen|delete|set\", \"type\": \"todo|course|exam|term|periods\", \"id\": \"…\", \"fields\": {…}}")
+        }
+        if let expiresAt = token.expiresAt {
+            lines.append("Expires: \(expiresAt.formatted(.iso8601))")
         }
         lines.append("Guide: https://github.com/Hilbert0619/CourseTable/blob/main/docs/agent-api.md")
         lines.append("Example: curl -H \"Authorization: Bearer \(token.token)\" \"\(AgentAPI.read.absoluteString)?view=now\"")

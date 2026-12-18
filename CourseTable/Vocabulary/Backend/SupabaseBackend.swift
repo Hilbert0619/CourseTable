@@ -164,7 +164,7 @@ final class SupabaseBackend: VocabBackend {
     }
 }
 
-// MARK: - Timetable and planner sync, agent tokens (0.8.0)
+// MARK: - Timetable and planner sync, agent tokens (0.8.0), the agent's changes (0.8.1)
 
 extension SupabaseBackend: PlannerCloud {
     func pull<Content: CloudContent>(_ type: Content.Type, after: Date?, from: Int, to: Int) async throws -> [CloudRow<Content>] {
@@ -192,26 +192,60 @@ extension SupabaseBackend: PlannerCloud {
 
     func agentTokens() async throws -> [AgentToken] {
         try await client.from("agent_tokens")
-            .select("id,name,prefix,scopes,created_at,last_used_at,revoked_at")
+            .select("id,name,prefix,scopes,created_at,last_used_at,revoked_at,expires_at")
             .order("created_at", ascending: false)
             .execute()
             .value
     }
 
-    func createAgentToken(name: String, canAddTodos: Bool) async throws -> NewAgentToken {
+    func createAgentToken(name: String, scopes: Set<AgentScope>, expiresInDays: Int?) async throws -> NewAgentToken {
         struct Params: Encodable {
             var token_name: String
             var token_scopes: [String]
+            var expires_in_days: Int?
+
+            func encode(to encoder: any Encoder) throws {
+                var c = encoder.container(keyedBy: CodingKeys.self)
+                try c.encode(token_name, forKey: .token_name)
+                try c.encode(token_scopes, forKey: .token_scopes)
+                try c.encode(expires_in_days, forKey: .expires_in_days) // null: never
+            }
+
+            enum CodingKeys: String, CodingKey { case token_name, token_scopes, expires_in_days }
         }
         let rows: [NewAgentToken] = try await client
-            .rpc("create_agent_token", params: Params(token_name: name, token_scopes: canAddTodos ? [AgentToken.todoWriteScope] : []))
+            .rpc("create_agent_token", params: Params(token_name: name, token_scopes: scopes.map(\.rawValue).sorted(),
+                                                      expires_in_days: expiresInDays))
             .execute()
             .value
         guard let token = rows.first else { throw URLError(.badServerResponse) }
         return token
     }
 
+    func updateAgentToken(_ id: UUID, scopes: Set<AgentScope>) async throws {
+        struct Params: Encodable {
+            var token_id: String
+            var token_scopes: [String]
+        }
+        try await client.rpc("update_agent_token", params: Params(token_id: id.uuidString.lowercased(),
+                                                                  token_scopes: scopes.map(\.rawValue).sorted()))
+            .execute()
+    }
+
     func revokeAgentToken(_ id: UUID) async throws {
         try await client.rpc("revoke_agent_token", params: ["token_id": id.uuidString.lowercased()]).execute()
+    }
+
+    func agentActivity(limit: Int) async throws -> [AgentActivity] {
+        try await client.from("agent_activity")
+            .select("id,token_name,created_at,op,item_type,summary,undone_at")
+            .order("created_at", ascending: false)
+            .limit(limit)
+            .execute()
+            .value
+    }
+
+    func undoAgentActivity(_ id: UUID) async throws {
+        try await client.rpc("undo_agent_activity", params: ["activity_id": id.uuidString.lowercased()]).execute()
     }
 }

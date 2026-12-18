@@ -66,6 +66,12 @@ enum Persistence {
         }
     }
 
+    /// The day of `insertExamDemo`'s second exam, always ahead (Thursday of this week, or of next week from
+    /// Thursday on).
+    static func examDemoSecondDay(today: LocalDate = LocalDate(.now)) -> LocalDate {
+        (today.weekday.rawValue >= 4 ? today.startOfWeek.adding(days: 7) : today.startOfWeek).adding(days: 3)
+    }
+
     /// UI tests (`-examDemo`): two exams this week (one tomorrow, one in three days, on weekdays shown without the
     /// weekend where possible), one finished last week, and the first course highlighted.
     @MainActor

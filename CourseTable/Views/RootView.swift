@@ -76,6 +76,9 @@ struct RootView: View {
                 FocusEngine.shared.refresh()
                 // Cloud sync: what changed on other devices, or what the agent added (0.8.0).
                 Task { await cloudSync.syncNow() }
+            } else if phase == .background {
+                // Keep fetching the agent's changes while the app is away (0.8.1).
+                cloudSync.scheduleBackgroundRefresh()
             }
         }
         // The Words account is also the sync account: restore it at launch, not only on the Words tab.

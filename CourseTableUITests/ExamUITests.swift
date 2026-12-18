@@ -43,6 +43,9 @@ final class ExamUITests: XCTestCase {
             strip.tap()
             let firstExam = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'exam-'")).firstMatch
             XCTAssertTrue(firstExam.waitForExistence(timeout: 5), "The exam list is empty")
+            // 0.8.1: the demo's to-do names another room than the second exam's.
+            let warned = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'exam-' AND label CONTAINS '6102'")).firstMatch
+            XCTAssertTrue(warned.waitForExistence(timeout: 5), "No room warning in Final Exams")
             snapshot(app, variant, "3-exam-list")
             firstExam.tap()
             XCTAssertTrue(app.textFields["examName"].waitForExistence(timeout: 5))

@@ -25,6 +25,8 @@ enum UITestLaunch {
     /// Cloud sync on with the in-memory server, an agent token ("Muse") and a to-do from the agent (`-syncDemo`, with
     /// `-vocabDemo` for the account).
     static let wantsSyncDemo = isActive && ProcessInfo.processInfo.arguments.contains("-syncDemo")
+    /// Today shows an Overdue group: to-dos left from earlier days (0.8.1).
+    static let wantsOverdueDemo = isActive && ProcessInfo.processInfo.arguments.contains("-overdueDemo")
     /// Start a demo class Live Activity (`-liveActivityDemo before|during|switch`).
     static let liveActivityDemo = isActive ? UserDefaults.standard.string(forKey: "liveActivityDemo") : nil
     /// The app's appearance, `dark` or `light` (`-uiColorScheme dark`): setting the Simulator's from the test

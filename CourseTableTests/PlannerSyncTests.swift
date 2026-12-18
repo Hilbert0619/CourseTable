@@ -192,14 +192,104 @@ import CourseKit
 
     @Test func agentTokens() async throws {
         let cloud = DemoPlannerCloud()
-        let token = try await cloud.createAgentToken(name: "Muse", canAddTodos: true)
+        let token = try await cloud.createAgentToken(name: "Muse", scopes: [.todoWrite], expiresInDays: nil)
         #expect(token.token.hasPrefix("ctk_") && token.token.count > 40)
         #expect(token.scopes == ["read", "todo:write"])
         var listed = try await cloud.agentTokens()
-        #expect(listed.map(\.name) == ["Muse"] && listed[0].canAddTodos && !listed[0].isRevoked)
+        #expect(listed.map(\.name) == ["Muse"] && listed[0].canAddTodos && listed[0].isActive)
         try await cloud.revokeAgentToken(token.id)
         listed = try await cloud.agentTokens()
-        #expect(listed[0].isRevoked)
+        #expect(listed[0].isRevoked && !listed[0].isActive)
+    }
+
+    /// 0.8.1: what a token may change, changed later, and expiry.
+    @Test func agentTokenPermissionsAndExpiry() async throws {
+        let cloud = DemoPlannerCloud()
+        let token = try await cloud.createAgentToken(name: "Muse", scopes: [.timetableWrite, .examWrite], expiresInDays: 30)
+        #expect(token.scopes == ["read", "exam:write", "timetable:write"])
+        let expiry = try #require(token.expiresAt)
+        #expect(abs(expiry.timeIntervalSinceNow - 30 * 86_400) < 60)
+        try await cloud.updateAgentToken(token.id, scopes: [.todoEdit, .delete])
+        let listed = try await cloud.agentTokens()
+        #expect(listed[0].permissions == [.todoEdit, .delete], "in the order of the switches")
+        #expect(!listed[0].isExpired() && listed[0].isExpired(at: expiry.addingTimeInterval(1)))
+    }
+
+    /// 0.8.1: the agent edits a course and adds an exam on the server; the phone takes both at its next sync and
+    /// doesn't upload them back (its copy reads back with the same fingerprint), so undo still finds them unchanged.
+    @Test func theAgentsEditsArriveAndCanBeUndone() async throws {
+        let cloud = DemoPlannerCloud()
+        let phone = try device(cloud)
+        let calculus = course("Calculus")
+        phone.context.insert(CourseRecord(calculus))
+        try phone.context.save()
+        await turnOn(phone)
+
+        var moved = CloudCourse(calculus, highlighted: false)
+        moved.room = "C303"
+        moved.oddEven = "odd"
+        try await cloud.agentEdit(moved, op: .update, type: .course, summary: "Calculus")
+        let exam = Exam(name: "Calculus", courseID: calculus.id, day: day, start: TimeOfDay(hour: 9, minute: 0),
+                        end: TimeOfDay(hour: 11, minute: 0), room: "C303", seat: "17")
+        try await cloud.agentEdit(CloudExam(exam), op: .create, type: .exam, summary: "Calculus")
+        let stamp = try await cloud.rows(CloudCourse.self).first?.editedAt
+
+        await phone.sync.sync()
+        #expect(try phone.courses().first?.room == "C303")
+        #expect(try phone.courses().first?.course.weeks.parity == .odd)
+        #expect(try phone.context.fetch(FetchDescriptor<ExamRecord>()).map(\.exam) == [exam])
+        #expect(phone.sync.pendingCount == 0)
+        await phone.sync.sync()
+        #expect(try await cloud.rows(CloudCourse.self).first?.editedAt == stamp, "nothing went back up")
+
+        // Undo the room change: the old room comes back to the phone.
+        let changes = try await cloud.agentActivity(limit: 10)
+        #expect(changes.map(\.title).sorted() == ["Added an exam", "Edited a course"])
+        try await cloud.undoAgentActivity(try #require(changes.first { $0.op == .update }).id)
+        await phone.sync.sync()
+        #expect(try phone.courses().first?.room == "A101")
+        #expect(try await cloud.agentActivity(limit: 10).first { $0.op == .update }?.isUndone == true)
+        await #expect(throws: DemoCloudError.self) {
+            try await cloud.undoAgentActivity(try #require(changes.first { $0.op == .update }).id)
+        }
+
+        // Undo the exam after the phone changed it: refused, the phone's edit stays.
+        try phone.context.fetch(FetchDescriptor<ExamRecord>()).first?.seat = "18"
+        try phone.context.save()
+        await phone.sync.sync()
+        await #expect(throws: DemoCloudError.self) {
+            try await cloud.undoAgentActivity(try #require(changes.first { $0.op == .create }).id)
+        }
+        #expect(PlannerSync.message(for: DemoCloudError.changedSince) == String(localized: "It was changed again since, so it can't be undone."))
+        await phone.sync.sync()
+        #expect(try phone.context.fetch(FetchDescriptor<ExamRecord>()).first?.seat == "18")
+    }
+
+    /// 0.8.1: Settings asks before the first sync of an account on this iPhone, not after.
+    @Test func firstSyncOfAnAccountIsKnown() async throws {
+        let phone = try device(DemoPlannerCloud())
+        #expect(!phone.sync.isFirstSyncForAccount, "signed out")
+        await phone.sync.setAccount(account)
+        #expect(phone.sync.isFirstSyncForAccount)
+        await phone.sync.setEnabled(true)
+        #expect(!phone.sync.isFirstSyncForAccount)
+    }
+
+    /// 0.8.1: Today's Overdue group: move all to today, complete all, delete all.
+    @Test func overdueToDosInBulk() throws {
+        let planner = PlannerModel(container: try PlannerStore.makeContainer(inMemory: true))
+        let timetable = Timetable(semester: Semester(startingOn: LocalDate(year: 2026, month: 9, day: 7)), courses: [])
+        let old = [Todo(title: "A", day: day.adding(days: -3), timing: .at(TimeOfDay(hour: 9, minute: 0))),
+                   Todo(title: "B", day: day.adding(days: -40)), Todo(title: "C", day: day.adding(days: -1))]
+        for todo in old { planner.save(todo) }
+        #expect(Todo.overdue(planner.todos, today: day).count == 3)
+        planner.move([old[0].id, old[1].id], to: day, in: timetable)
+        #expect(Todo.overdue(planner.todos, today: day).map(\.title) == ["C"])
+        #expect(planner.todos.first { $0.title == "A" }?.timing == .at(TimeOfDay(hour: 9, minute: 0)))
+        planner.setDone([old[2].id])
+        #expect(Todo.overdue(planner.todos, today: day).isEmpty)
+        planner.delete(old.map(\.id))
+        #expect(planner.todos.isEmpty)
     }
 
     /// A Planner.store from 0.7.3 (V2) migrates to V3: to-dos keep their Highlight, get no notes and come from the app.
