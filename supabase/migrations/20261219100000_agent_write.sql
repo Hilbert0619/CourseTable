@@ -24,7 +24,7 @@ grant select (expires_at) on public.agent_tokens to authenticated;
 
 -- The known permissions, 'read' always included, sorted; an unknown one is an error.
 create function public.agent_clean_scopes(requested text[]) returns text[]
-language plpgsql immutable set search_path = '' as $$
+language plpgsql stable set search_path = '' as $$
 declare
   known constant text[] := array['read', 'todo:write', 'todo:edit', 'timetable:write', 'exam:write', 'delete'];
   unknown text[];
@@ -141,7 +141,7 @@ grant select on public.agent_activity to authenticated;
 
 -- Checks that `fields` is an object with only `allowed` keys.
 create function public.agent_fields(fields jsonb, allowed text[]) returns jsonb
-language plpgsql immutable set search_path = '' as $$
+language plpgsql stable set search_path = '' as $$
 declare
   unknown text[];
 begin
@@ -162,7 +162,7 @@ $$;
 
 -- Text: null reads as ''.
 create function public.agent_text(fields jsonb, field text, max_length integer) returns text
-language plpgsql immutable set search_path = '' as $$
+language plpgsql stable set search_path = '' as $$
 declare
   value jsonb := fields -> field;
 begin
@@ -180,7 +180,7 @@ end
 $$;
 
 create function public.agent_int(fields jsonb, field text, low integer, high integer) returns integer
-language plpgsql immutable set search_path = '' as $$
+language plpgsql stable set search_path = '' as $$
 declare
   value jsonb := fields -> field;
   number numeric;
@@ -197,7 +197,7 @@ end
 $$;
 
 create function public.agent_bool(fields jsonb, field text) returns boolean
-language plpgsql immutable set search_path = '' as $$
+language plpgsql stable set search_path = '' as $$
 begin
   if jsonb_typeof(fields -> field) <> 'boolean' then
     raise exception '% is true or false', field using errcode = '22023';
@@ -208,7 +208,7 @@ $$;
 
 -- "YYYY-MM-DD"; null if the field is null.
 create function public.agent_date(fields jsonb, field text) returns date
-language plpgsql immutable set search_path = '' as $$
+language plpgsql stable set search_path = '' as $$
 declare
   value jsonb := fields -> field;
 begin
@@ -228,7 +228,7 @@ $$;
 
 -- "HH:MM" (24-hour); null if the field is null.
 create function public.agent_time(fields jsonb, field text) returns time
-language plpgsql immutable set search_path = '' as $$
+language plpgsql stable set search_path = '' as $$
 declare
   value jsonb := fields -> field;
 begin
@@ -244,7 +244,7 @@ $$;
 
 -- A colour: the palette index 0–9 or its name (CourseKit CourseColors).
 create function public.agent_color(fields jsonb, field text) returns smallint
-language plpgsql immutable set search_path = '' as $$
+language plpgsql stable set search_path = '' as $$
 declare
   names constant text[] := array['coral', 'orange', 'mustard', 'green', 'teal', 'blue', 'indigo', 'purple', 'pink', 'slate'];
   value jsonb := fields -> field;
@@ -332,7 +332,6 @@ create function public.agent_set_periods(uid uuid, periods jsonb) returns jsonb
 language plpgsql set search_path = '' as $$
 declare
   n integer;
-  i integer;
   item jsonb;
   starts time;
   ends time;
@@ -386,7 +385,7 @@ declare
   v_after jsonb;
   v_item jsonb;
   v_summary text;
-  v_warnings text[] := '{}';
+  v_warnings text[] := '{}'::text[];
   v_count integer;
   v_zone text;
   v_overlap text;
@@ -756,7 +755,6 @@ language plpgsql security definer set search_path = '' as $$
 declare
   o record;
   n integer;
-  i integer;
   batch uuid := gen_random_uuid();
   results jsonb := '[]'::jsonb;
 begin
