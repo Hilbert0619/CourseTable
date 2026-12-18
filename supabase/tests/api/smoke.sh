@@ -99,11 +99,100 @@ request POST /rest/v1/user_settings "$A" "{\"book_id\": \"$BOOK\", \"daily_new_w
   'Prefer: resolution=merge-duplicates,return=representation'
 check "a learner saves settings" "30" "$(jq -r '.[0].daily_new_words' <<<"$BODY")"
 
+# Timetable sync (0.8.0): upserts by id, newest edit wins, the pull cursor.
+TERM=30000000-0000-4000-8000-000000000001
+CALC=30000000-0000-4000-8000-000000000002
+ENGL=30000000-0000-4000-8000-000000000003
+request POST /rest/v1/terms "$A" "{\"id\": \"$TERM\", \"name\": \"Autumn\", \"start_date\": \"2026-09-07\", \"weeks\": 18,
+  \"time_zone\": \"Asia/Shanghai\", \"edited_at\": \"2026-12-17T00:00:00Z\", \"deleted_at\": null}" 'Prefer: resolution=merge-duplicates,return=minimal'
+check "a device uploads the term" "201" "$CODE"
+periods='[{"period_index": 1, "start_time": "08:00", "end_time": "08:45", "edited_at": "2026-12-17T00:00:00Z", "deleted_at": null},
+          {"period_index": 2, "start_time": "08:55", "end_time": "09:40", "edited_at": "2026-12-17T00:00:00Z", "deleted_at": null},
+          {"period_index": 3, "start_time": "10:00", "end_time": "10:45", "edited_at": "2026-12-17T00:00:00Z", "deleted_at": null},
+          {"period_index": 4, "start_time": "10:55", "end_time": "11:40", "edited_at": "2026-12-17T00:00:00Z", "deleted_at": null}]'
+request POST '/rest/v1/period_times?on_conflict=user_id,period_index' "$A" "$periods" 'Prefer: resolution=merge-duplicates,return=minimal'
+check "and the bell schedule" "201" "$CODE"
+courses="[{\"id\": \"$CALC\", \"name\": \"Calculus\", \"teacher\": \"Li\", \"room\": \"A101\", \"weekday\": 4, \"start_period\": 1, \"length\": 2,
+           \"first_week\": 1, \"last_week\": 16, \"odd_even\": \"all\", \"color\": 2, \"is_highlighted\": false,
+           \"edited_at\": \"2026-12-17T00:00:00Z\", \"deleted_at\": null},
+          {\"id\": \"$ENGL\", \"name\": \"English\", \"teacher\": \"\", \"room\": \"B2\", \"weekday\": 4, \"start_period\": 3, \"length\": 2,
+           \"first_week\": 1, \"last_week\": 16, \"odd_even\": \"even\", \"color\": 3, \"is_highlighted\": false,
+           \"edited_at\": \"2026-12-17T00:00:00Z\", \"deleted_at\": null}]"
+before=$(date -u +%Y-%m-%dT%H:%M:%S.000Z)
+sleep 1
+request POST /rest/v1/courses "$A" "$courses" 'Prefer: resolution=merge-duplicates,return=minimal'
+check "and courses" "201" "$CODE"
+request POST /rest/v1/courses "$A" "$courses" 'Prefer: resolution=merge-duplicates,return=minimal'
+request GET "/rest/v1/courses?select=id,week_range&updated_at=gt.$before&order=updated_at" "$A" ""
+check "uploading twice leaves one row each; the pull cursor finds them" "2 1-16" "$(jq -r '"\(length) \(.[0].week_range)"' <<<"$BODY")"
+request GET '/rest/v1/courses?select=id' "$B" ""
+check "another account sees none of them" "0" "$(jq length <<<"$BODY")"
+
+# The agent API: Edge Functions agent-read and agent-todo with tokens made in the app.
+agent() { # METHOD PATH TOKEN [BODY] → sets CODE and BODY (only the agent token: no apikey, like Muse)
+  local args=(-s -o "$tmp/agent" -w '%{http_code}' -X "$1" "$API/functions/v1/$2" -H 'Content-Type: application/json')
+  [[ -n "$3" ]] && args+=(-H "Authorization: Bearer $3")
+  [[ -n "${4:-}" ]] && args+=(-d "$4")
+  CODE=$(curl "${args[@]}")
+  BODY=$(cat "$tmp/agent")
+}
+for _ in $(seq 1 30); do  # the edge runtime may still be starting
+  agent GET 'agent-read?view=now' ""
+  [[ "$CODE" == 401 ]] && break
+  sleep 2
+done
+check "agent-read without a token is refused" "401" "$CODE"
+request POST /rest/v1/rpc/create_agent_token "$A" '{"token_name": "Muse"}'
+READ=$(jq -r '.[0].token' <<<"$BODY")
+check "the app makes a read-only token" "ctk_" "${READ:0:4}"
+request POST /rest/v1/rpc/create_agent_token "$A" '{"token_name": "Muse (to-dos)", "token_scopes": ["todo:write"]}'
+WRITE=$(jq -r '.[0].token' <<<"$BODY")
+request POST /rest/v1/rpc/create_agent_token "$B" '{"token_name": "B"}'
+OTHER=$(jq -r '.[0].token' <<<"$BODY")
+
+# Thursday 2026-12-17 is in week 15 (odd): Calculus 08:00–09:40 meets, English (even weeks) doesn't.
+agent GET 'agent-read?view=now&at=2026-12-17T09:00:00%2B08:00' "$READ"
+check "view=now: in class, which, minutes left" "200 true Calculus 40" \
+  "$CODE $(jq -r '"\(.in_class) \(.current_class.name) \(.current_class.minutes_left)"' <<<"$BODY")"
+check "view=now: the next free time after the class" "09:40 23:00" "$(jq -r '"\(.next_free_slot.start) \(.next_free_slot.end)"' <<<"$BODY")"
+agent GET 'agent-read?view=today&at=2026-12-17T07:00:00%2B08:00' "$READ"
+check "view=today: the week of term and the classes that meet (odd/even weeks)" "15 Calculus" \
+  "$(jq -r '"\(.term.week) \([.classes[].name] | join(","))"' <<<"$BODY")"
+agent GET 'agent-read?view=week&offset=-1&at=2026-12-17T07:00:00%2B08:00' "$READ"
+check "view=week: last week's Thursday has both (week 14, even)" "14 Calculus,English" \
+  "$(jq -r '"\(.term.week) \([.days[3].classes[].name] | join(","))"' <<<"$BODY")"
+agent GET 'agent-read?view=focus&days=7' "$READ"
+check "view=focus answers" "200 7" "$CODE $(jq -r '.days' <<<"$BODY")"
+agent GET 'agent-read?view=today' "ctk_wrong"
+check "a wrong token is refused" "401" "$CODE"
+agent GET 'agent-read?view=today&at=2026-12-17T07:00:00%2B08:00' "$OTHER"
+check "another account's token sees none of it" "200 0" "$CODE $(jq -r '.classes | length' <<<"$BODY")"
+agent GET 'agent-read?view=soon' "$READ"
+check "an unknown view is a bad request" "400" "$CODE"
+
+agent POST agent-todo "$READ" '{"title": "Hand in essay", "due_date": "2026-12-18", "due_time": "15:00"}'
+check "a read-only token cannot add to-dos" "403" "$CODE"
+agent POST agent-todo "$WRITE" '{"title": "Hand in essay", "due_date": "2026-12-18", "due_time": "15:00", "notes": "Room 204"}'
+check "a token with to-dos allowed adds one" "201 muse" "$CODE $(jq -r '.todo.source' <<<"$BODY")"
+agent POST agent-todo "$WRITE" '{"title": "After class", "after_course_id": "'"$CALC"'"}'
+check "due when a class ends, today by default" "201" "$CODE"
+agent POST agent-todo "$WRITE" '{"title": ""}'
+check "a to-do needs a title" "400" "$CODE"
+request GET '/rest/v1/todos?select=title,due_time,notes,source&source=eq.muse&order=created_at' "$A" ""
+check "the app pulls the agent's to-dos" "Hand in essay 15:00:00 Room 204" "$(jq -r '.[0] | "\(.title) \(.due_time) \(.notes)"' <<<"$BODY")"
+
+request GET '/rest/v1/agent_tokens?select=id,name&name=eq.Muse' "$A" ""
+request POST /rest/v1/rpc/revoke_agent_token "$A" "{\"token_id\": \"$(jq -r '.[0].id' <<<"$BODY")\"}"
+agent GET 'agent-read?view=today' "$READ"
+check "a revoked token is refused" "401" "$CODE"
+
 # Account deletion.
 request POST /rest/v1/rpc/delete_my_account "$A" '{}'
 check "a learner deletes their account" "deleted" "$([[ $CODE == 200 || $CODE == 204 ]] && echo deleted || echo "$CODE $BODY")"
 request POST '/auth/v1/token?grant_type=password' "" "{\"email\": \"learner-a@example.com\", \"password\": \"$PASSWORD\"}"
 check "the deleted account can no longer sign in" "400" "$CODE"
+agent GET 'agent-read?view=today' "$WRITE"
+check "its agent tokens stop working with it" "401" "$CODE"
 request POST '/auth/v1/token?grant_type=password' "" "{\"email\": \"learner-b@example.com\", \"password\": \"$PASSWORD\"}"
 check "other accounts still sign in" "200" "$CODE"
 

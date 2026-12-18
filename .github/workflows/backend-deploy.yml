@@ -72,6 +72,11 @@ jobs:
       - name: Apply migrations
         run: supabase db push
 
+      # The agent's API (docs/agent-api.md). verify_jwt = false comes from config.toml: the database checks the
+      # agent token itself.
+      - name: Deploy the Edge Functions
+        run: supabase functions deploy agent-read agent-todo --project-ref "$PROJECT_REF" --use-api
+
       # The Focus wallpapers' pictures (supabase/wallpapers → the public bucket `wallpapers`, config.toml).
       # Creates or updates the bucket and uploads every file again (same names overwrite); never deletes.
       - name: Upload the wallpapers
@@ -110,7 +115,13 @@ jobs:
           echo "$result" | jq .
           echo "$result" | jq -e '.[0] | .words == 4801 and .kaoyan_entries == 4801 and .rls_on == true
                                         and .anon_can_read_words == false and .answers_editable == false
-                                        and .wallpapers == 30 and .wallpapers_bucket_public == true' > /dev/null
+                                        and .wallpapers == 30 and .wallpapers_bucket_public == true
+                                        and .planner_rls_on == true and .anon_can_read_courses == false
+                                        and .agent_can_read == true' > /dev/null
           # One picture, as the app fetches it: its public URL, no key.
           url="https://$PROJECT_REF.supabase.co/storage/v1/object/public/wallpapers/$(ls supabase/wallpapers | head -1)"
           curl -sS --fail -o /dev/null -w 'Picture: %{http_code} %{content_type} %{size_download} bytes\n' "$url"
+          # The agent's API is up and refuses a request without a token.
+          code=$(curl -sS -o /dev/null -w '%{http_code}' "https://$PROJECT_REF.supabase.co/functions/v1/agent-read?view=now")
+          echo "agent-read without a token: $code"
+          test "$code" = 401

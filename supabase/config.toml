@@ -45,3 +45,14 @@ public = true
 file_size_limit = "4MiB"
 allowed_mime_types = ["image/jpeg"]
 objects_path = "./wallpapers"
+
+# The agent's API (docs/agent-api.md): called with a CourseTable agent token (ctk_…), not a Supabase JWT, so the
+# gateway doesn't check one; the database checks the token (public.agent_token_owner).
+[edge_runtime]
+enabled = true
+
+[functions.agent-read]
+verify_jwt = false
+
+[functions.agent-todo]
+verify_jwt = false
