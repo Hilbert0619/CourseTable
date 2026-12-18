@@ -1,12 +1,14 @@
 # CourseTable · 课程表
 
-A native iOS class-schedule app with an English vocabulary trainer for 考研: **Swift + SwiftUI + SwiftData + WidgetKit**, iOS 17+, English and Simplified Chinese UI. The timetable stays on the device and needs no account; the **Words** tab signs in and syncs through Supabase.
+**English** | [简体中文](README.zh-CN.md)
+
+A native iOS class-schedule and study-planner app with an English vocabulary trainer for 考研: **Swift + SwiftUI + SwiftData + WidgetKit**, iOS 17+, English and Simplified Chinese UI. The timetable, to-dos and focus history live on the device and need no account. With the account the **Words** tab uses, they can also sync through Supabase (**Cloud Sync**), and a personal AI agent such as Muse can read them, and add to-dos, through a token-protected API (**AI Agent Access**). Current version: **0.8.0** (build 14).
 
 [![CourseKit](https://github.com/Hilbert0619/CourseTable/actions/workflows/coursekit.yml/badge.svg)](https://github.com/Hilbert0619/CourseTable/actions/workflows/coursekit.yml)
 [![iOS](https://github.com/Hilbert0619/CourseTable/actions/workflows/ios.yml/badge.svg)](https://github.com/Hilbert0619/CourseTable/actions/workflows/ios.yml)
 [![Backend](https://github.com/Hilbert0619/CourseTable/actions/workflows/backend.yml/badge.svg)](https://github.com/Hilbert0619/CourseTable/actions/workflows/backend.yml)
 
-Tabs: **Today**, **Timetable**, **Focus**, **Words**, **Settings**. Records: [v0.1 (timetable)](docs/v1-development-record.md) · [v0.2 (Words)](docs/v2-development-record.md). Specs: [vocabulary](docs/vocabulary-spec.md) · [to-dos, focus timer and class alerts](docs/todos-focus-spec.md) · [AI help](docs/ai-spec.md) · [AI agent](docs/ai-agent-spec.md). An Android version (StudyHour / 学时: Kotlin + Jetpack Compose, the same features including AI help and the agent) is in testing: [docs/android-plan.md](docs/android-plan.md), [android/README.md](android/README.md).
+Tabs: **Today**, **Timetable**, **Focus**, **Words**, **Settings**. Records: [v0.1 (timetable)](docs/v1-development-record.md) · [v0.2 (Words)](docs/v2-development-record.md). Specs: [vocabulary](docs/vocabulary-spec.md) · [to-dos, focus timer and class alerts](docs/todos-focus-spec.md) · [AI help](docs/ai-spec.md) · [AI agent](docs/ai-agent-spec.md). Design notes: [0.6–0.7 (look, exams, highlight)](docs/design-0.7.md) · [0.8 (Cloud Sync, AI Agent Access)](docs/design-0.8.md). For agents: [Agent API guide](docs/agent-api.md). An Android version (StudyHour / 学时: Kotlin + Jetpack Compose) is in `android/` but is no longer updated (since 2026-11-30); new versions are iOS only: [docs/android-plan.md](docs/android-plan.md), [android/README.md](android/README.md).
 
 ## Features
 
@@ -21,9 +23,11 @@ Tabs: **Today**, **Timetable**, **Focus**, **Words**, **Settings**. Records: [v0
 - **Term**: set the first day of term and the number of weeks. The app works out the current week.
 - **Period times**: edit how many periods there are per day and each period's start and end time. The default is a 12-period day.
 - **Weekly grid**: Mon–Fri, plus Sat/Sun if you have weekend classes. Switch weeks with the arrows, the week menu or a swipe. Tap an empty slot to add a course there. Since v0.7: soft course blocks (a tint with same-hue text and a colour stripe; Solid in Settings), the class in progress outlined, and a red current-time line in today's column.
+- **Final Exams** (v0.7.3): each exam has a date, its own start and end time (not tied to the periods), room, seat, note and colour; pick a course to copy its name, colour and room. A glowing strip above the days shows the next exam and how far off it is, and opens the exam list (upcoming and finished). In its week an exam is a block on the grid at its own times, with a flowing "Exam" tag and a glowing rim, brighter than the classes. The day's exams sit at the top of Today. **+ → New Exam / Final Exams**. Exams send no notifications.
+- **Highlight** (v0.7.3): a switch in the course and to-do editors gives that course or to-do the same flowing glow (Siri's colours) on the grid and on Today. It stays still with Reduce Motion.
 - **Appearance** (Settings → Appearance): since v0.7.1 the **glass** look by default: Today, Timetable, Focus and Words on a wallpaper (six built-in ones of large soft shapes, your own photo, or a Focus wallpaper you've seen), with cards, chips and buttons in Liquid Glass on iOS 26 and frosted list rows; **Classic** keeps the warm paper, with the background behind the timetable only. Also Soft or Solid course blocks, Fade and Block opacity ([docs/design-0.7.md](docs/design-0.7.md) §5).
 - **Today**: a Now / Next card (since v0.7) with the class in progress (time left, progress) or the next one (when, where) and the to-dos still open, then the day's classes and to-dos in time order. The arrows show other days.
-- **To-dos** (v0.3): add them for any day with **+**: any time, at a time ("12:00 pick up the package"), or after one of that day's classes ("after Calculus: hand in the paper"). Timed ones send a notification (at the time, or when the class ends), and a class's to-dos also show in its Live Activity. Tick off, swipe to delete, tap to edit.
+- **To-dos** (v0.3): add them for any day with **+**: any time, at a time ("12:00 pick up the package"), or after one of that day's classes ("after Calculus: hand in the paper"). Timed ones send a notification (at the time, or when the class ends), and a class's to-dos also show in its Live Activity. Tick off, swipe to delete, tap to edit. Since v0.8 a to-do can have **notes**, and to-dos added by an AI agent are marked **From Muse**.
 - **Widgets**: on the Home Screen, the small size shows the current or next class and the medium size shows the rest of today. **To-Dos** (small, medium, large) lists today's to-dos with a checkbox that ticks them off right there; **Focus** (small) shows today's focus time and streak and starts a 25-minute session (or pauses and stops the one running). With the Home Screen set to Clear or Tinted, iOS 26 draws them on glass. The small size also works in StandBy. On the Lock Screen, the rectangular widget shows the current or next class with room and teacher, the inline widget sits above the clock ("Calculus until 09:40", "10:00 Physics"), and the circular widget shows a progress ring during class or the next start time.
 
 ### Focus (v0.3)
@@ -73,6 +77,25 @@ With a model that can call tools ([spec](docs/ai-agent-spec.md)), the Assistant 
 
 On Android (StudyHour 0.5) AI help and the agent work the same way, from the same logic (`android/core`, package `aikit`, tested against the same shared cases). Keys are encrypted with a key from the phone's Android Keystore and left out of backups; text in photos is read on the phone with ML Kit (on 64-bit ARM phones, nearly all in use).
 
+### Cloud Sync (v0.8, optional)
+
+- **Settings → Cloud Sync**, with the account the Words tab uses. Off until you turn it on, for each account on each device.
+- **What syncs**: the term, period times, courses (with Highlight), final exams, to-dos (with notes) and focus history. The course list used for placing doesn't sync.
+- **The iPhone stays the main copy.** Everything works offline; changes wait (the status shows "1 change to upload") and go up when the phone is back online. It syncs at launch, when the app comes back to the foreground, about 5 seconds after an edit, and with **Sync Now**; after a failure it retries on its own.
+- **Conflicts**: the newest edit wins, by the time it was made on the device. Deletions sync too (as soft deletes) and don't come back. On a device's first sync the account's data wins over the device's defaults, so a new or reinstalled iPhone gets everything back.
+- **Signing out** keeps the timetable and to-dos on the iPhone (unlike Words, which clears its copy).
+- The iPhone syncs only while the app runs, so a change made elsewhere (such as a to-do from the agent) arrives the next time the app is opened.
+
+### AI Agent Access (v0.8, optional)
+
+For a personal agent such as Muse that plans reminders around your classes ([guide for agents](docs/agent-api.md)):
+
+- **Settings → Cloud Sync → AI Agent Access**: create a token (`ctk_…`). It is shown once, with **Copy Token** and **Copy Setup for Your Agent**; only its hash is stored. Up to 10 tokens, each showing when it was last used. Swipe a token to revoke it; it stops working at once.
+- Tokens are **read-only** unless **Can add to-dos** is on. An agent can never change or delete anything, and can add at most 50 to-dos a day.
+- **`agent-read`** (`view=today|week|now|focus`): today's or a week's classes (odd/even weeks and week ranges applied), exams and to-dos; whether you're in class or an exam *now*, the next class and the next free slot; free slots of the day; focus time per day and the streak.
+- **`agent-todo`** (POST): a to-do with a date, a time or "after a class", and notes. It appears on Today marked **From Muse** and gets its notification like any to-do.
+- The two Supabase Edge Functions hold no service-role key: they call database functions with the public key, and the database checks the token and returns only its owner's data.
+
 ## Import format
 
 One course per line. Columns are separated by commas, tabs (spreadsheet paste), semicolons or full-width commas `，`; the separator is detected automatically. Put a field in double quotes if it contains the separator, e.g. `"1-8,10-16"`.
@@ -105,7 +128,8 @@ One course per line. Columns are separated by commas, tabs (spreadsheet paste), 
 CourseKit/            Swift package with all timetable and vocabulary logic; builds and tests on Windows, Linux and macOS
   Sources/CourseKit/    LocalDate, TimeOfDay, Semester, PeriodSchedule, Course, Timetable, WeekGrid, ScheduleSnapshot,
                         CSV + CourseImport + ImportPlan (import/export), CourseTemplate (course list + placing), Reminders,
-                        ClassActivities (Live Activity windows and plan), Todos, Focus (Pomodoro plan and run)
+                        ClassActivities (Live Activity windows and plan), Todos, Focus (Pomodoro plan and run), Exams,
+                        CloudSync (sync rows, fingerprints and the sync ledger)
   Sources/VocabKit/     Vocabulary learning (docs/vocabulary-spec.md): FSRS-6 + Scheduler, StudyClock, DailyPlan,
                         StudySession, AnswerGrader, ChoicePool, WordEntry, ECDICT + ContentFile + SeedSQL,
                         WordListImport, WordSearch, VocabStats, SyncMerge, AuthLink
@@ -119,7 +143,9 @@ content/              Word lists built from ECDICT (MIT, see content/ECDICT-LICE
                       downloaded source and is not committed; sounds/ and wallpapers/ list the recordings and photos
 CourseTable/          iOS app target (SwiftUI views, SwiftData records, assets)
   Reminders/            Alerts.sync: class Live Activities (ClassLiveActivities), class and to-do notifications
-  Planner/              Planner.store (to-dos, focus history; PlannerSchemaV1) and PlannerModel
+  Planner/              Planner.store (to-dos, focus history; PlannerSchemaV3) and PlannerModel
+  Sync/                 Cloud Sync: PlannerSync (ledger, pull, push, retry), PlannerCloud (the server protocol, which
+                        SupabaseBackend implements; agent tokens), DemoPlannerCloud (in memory, for tests and -syncDemo)
   Focus/                FocusEngine (the running session, its Live Activity and notifications), FocusView,
                         SoundPlayer (gapless loops), WallpaperStore (the countdown's photo: list, pick, download, cache)
   Sounds/               sound-<id>.m4a, built by tools/make_sounds.py from content/sounds/sources.json
@@ -140,9 +166,12 @@ Shared/               Code and strings compiled into both the app and the widget
 CourseTableTests/     App-level tests, run in the iOS Simulator on CI (timetable + VocabTests)
 CourseTableUITests/   UI tests that drive the app and take screenshots (Screenshots workflow)
 CourseTable.xcodeproj Xcode project (synced folders: new files are picked up automatically)
-supabase/             The backend: config.toml (incl. the public Storage bucket `wallpapers`), migrations (schema +
-                      row-level security, generated word content, focus wallpapers), wallpapers/ (the bucket's
-                      pictures), tests (pgTAP + api/smoke.sh), remote-auth.json (cloud sign-in options), checks/
+supabase/             The backend: config.toml (incl. the public Storage bucket `wallpapers` and the Edge Functions),
+                      migrations (schema + row-level security, generated word content, focus wallpapers, planner sync
+                      and agent tokens), functions/ (the Edge Functions agent-read and agent-todo; _shared/agenda.ts
+                      with its Deno tests), wallpapers/ (the bucket's pictures), tests (pgTAP + api/smoke.sh),
+                      remote-auth.json (cloud sign-in options), checks/
+docs/                 Specs, development records, design notes and the agent API guide
 tools/                check_strings.py, add_strings.py (zh-Hans strings); xcresult_crash.py, xcresult_screenshots.py
                       (crash reports and named screenshots from a downloaded CI results bundle); make_sounds.py;
                       make_wallpapers.py (Unsplash photos → supabase/wallpapers + their rows; needs Pillow, httpx)
@@ -158,6 +187,7 @@ How the pieces fit together:
 4. **Import** is `CourseImporter` (text → courses + per-line problems) followed by `Timetable.planningImport` (skips duplicates, assigns colours, gives the resulting timetable for clash checks). `ImportView` only shows the plan and inserts `plan.added`.
 5. **Reminders**: `Timetable.upcomingReminders` picks the next classes. `CourseTable/Reminders/ClassReminders.swift` turns them into local notifications and replaces the pending set.
 6. **Words**: `VocabApp` owns the sign-in state, a `VocabModel` and a `SyncEngine`. The model keeps word content, books, the answer log, favourites and settings in `Vocabulary.store`, a SwiftData file separate from the timetable's. Cards aren't stored: VocabKit's `Scheduler` replays them from the answer log. The `SyncEngine` talks to an `any VocabBackend`: `SupabaseBackend` in the app, `DemoBackend` in tests and with `-uiTesting`. On the server, Postgres row-level security keeps every learner's rows private, and answers are append-only (client UUIDs, server-stamped `received_at`). Details: [docs/vocabulary-spec.md](docs/vocabulary-spec.md).
+7. **Cloud Sync**: `PlannerSync` compares a fingerprint of every record with a ledger per account (what the server last had), so no place that edits data had to change. It pulls the rows changed since each table's cursor, applies the newer ones, then uploads local changes in batches. On the server a trigger keeps the newest `edited_at` and stamps `updated_at`, and row-level security keeps every user's rows private. The agent's Edge Functions go through `agent_snapshot` and `agent_add_todo`, which check the token's hash. Details: [docs/design-0.8.md](docs/design-0.8.md).
 
 ## Developing on Windows
 
@@ -189,14 +219,14 @@ Day-to-day workflow:
 | `CourseKit` | Ubuntu, `swift:6.4` container | pushes/PRs touching `CourseKit/` | `swift build` + `swift test` |
 | `iOS` | `macos-26` (Xcode 26.x) | pushes/PRs touching the app, widget, shared code, project or CourseKit sources | `xcodebuild test`: builds the app and widget, runs `CourseTableTests` on the newest iPhone simulator |
 | `IPA` | `macos-26` | **manual only** | builds a Release build for iPhones, ad-hoc signed with its entitlements, and uploads `CourseTable.ipa` (app + widget, iOS 17+) for sideloading tools (iloader, SideStore, AltStore, LiveContainer) |
-| `Screenshots` | `macos-26` | **manual only** | runs the UI tests (`CourseTableUITests` scheme) and uploads a `screenshots` artifact: every main screen in English and Chinese, the course-list, placing and import flows, and the Words tab (sign-up, a whole study session, each question type, every Words screen) |
-| `Backend` | Ubuntu | pushes/PRs touching `supabase/` | starts a local Supabase stack, applies the migrations, runs the pgTAP tests (schema, content, row-level security) and an HTTP smoke test |
+| `Screenshots` | `macos-26` | **manual only** | runs the UI tests (`CourseTableUITests` scheme) and uploads a `screenshots` artifact: every main screen in English and Chinese, the course-list, placing and import flows, Final Exams, Cloud Sync and AI Agent Access, and the Words tab (sign-up, a whole study session, each question type, every Words screen) |
+| `Backend` | Ubuntu | pushes/PRs touching `supabase/` | starts a local Supabase stack with the Edge Functions, applies the migrations, runs the pgTAP tests (schema, content, row-level security, sync, agent tokens), the Deno tests of the agent's views and an HTTP smoke test (every agent API case included) |
 | `Sounds` | Ubuntu | **manual only** | builds the focus sounds from `content/sounds/sources.json` with ffmpeg (seamless loops, -20 LUFS, AAC) and uploads a `sounds` artifact for `CourseTable/Sounds/` |
-| `Backend deploy` | Ubuntu | **manual only** (the owner starts it) | pushes the migrations to the cloud project, applies `supabase/remote-auth.json`, and checks the result; needs the `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` secrets and the `SUPABASE_PROJECT_REF` variable |
+| `Backend deploy` | Ubuntu | **manual only** (the owner starts it) | pushes the migrations to the cloud project, deploys the Edge Functions (`agent-read`, `agent-todo`), applies `supabase/remote-auth.json` if asked, and checks the result; needs the `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` secrets and the `SUPABASE_PROJECT_REF` variable |
 
 The repo is public (since 2026-10-09), so GitHub Actions on standard runners, macOS included, costs nothing and has no monthly limit (a run's billable time shows 0). A normal `iOS` run takes about 5–9 minutes, a `Screenshots` run about 22 (about 15 for selected tests), and an `IPA` run about 3. The iOS job runs only when relevant files change and cancels superseded runs. Security settings: secret scanning and push protection are on, workflows from forks need approval for all external contributors, and the workflow token is read-only.
 
-To see the app without a Mac: run **Actions → Screenshots → Run workflow** (or `gh workflow run screenshots.yml`), then download the artifact with `gh run download <run-id> -n screenshots`. To save minutes, run selected tests only: `gh workflow run screenshots.yml -f only=CourseTableUITests/WordsUITests/testWordsScreenshotTour` (`xcodebuild -only-testing` values, comma-separated). UI tests launch the app with `-uiTesting`, so it uses in-memory stores and the demo vocabulary backend, never touches the network, and never writes the widget snapshot or schedules notifications. `-demoData` adds a demo timetable; `-vocabDemo` signs in a demo learner with two weeks of answers, 30 words and an exam date; `-vocabMode recognition|choice|spelling|mixed` sets that learner's review questions; `-liveActivityDemo before|during|switch` starts a demo class Live Activity; `-focusDemo` opens Focus with a session running; `-widgetDemo` lets the app write the widget snapshots after all. With `-demoData`, today also gets a few demo to-dos. To run it by hand, use **Actions → iOS → Run workflow**, or `gh workflow run ios.yml`. Useful commands: `gh run list`, `gh run watch`, `gh run view --log-failed`.
+To see the app without a Mac: run **Actions → Screenshots → Run workflow** (or `gh workflow run screenshots.yml`), then download the artifact with `gh run download <run-id> -n screenshots`. To save minutes, run selected tests only: `gh workflow run screenshots.yml -f only=CourseTableUITests/WordsUITests/testWordsScreenshotTour` (`xcodebuild -only-testing` values, comma-separated). UI tests launch the app with `-uiTesting`, so it uses in-memory stores and the demo vocabulary backend, never touches the network, and never writes the widget snapshot or schedules notifications. `-demoData` adds a demo timetable; `-vocabDemo` signs in a demo learner with two weeks of answers, 30 words and an exam date; `-vocabMode recognition|choice|spelling|mixed` sets that learner's review questions; `-liveActivityDemo before|during|switch` starts a demo class Live Activity; `-focusDemo` opens Focus with a session running; `-examDemo` adds exams and highlights; `-syncDemo` turns Cloud Sync on with an in-memory server, an agent token and a to-do from Muse; `-widgetDemo` lets the app write the widget snapshots after all. With `-demoData`, today also gets a few demo to-dos. To run it by hand, use **Actions → iOS → Run workflow**, or `gh workflow run ios.yml`. Useful commands: `gh run list`, `gh run watch`, `gh run view --log-failed`.
 
 ## Opening the project on a Mac later
 
@@ -220,4 +250,5 @@ Nothing needs to be regenerated on the Mac. The Xcode project in the repo is the
 - **Snapshot versioning:** `ScheduleSnapshot.currentVersion` is bumped when its JSON shape changes. The widget ignores snapshots newer than it understands.
 - **Reminder window:** iOS keeps at most 64 pending local notifications per app: classes 40 (`Timetable.maxScheduledReminders`, roughly two weeks), to-dos 12, focus switches 10, 2 spare. Each kind replaces only its own. The app reschedules them each time it comes to the foreground and whenever the timetable or reminder settings change. If you don't open the app for longer than that window, reminders stop until you open it again. Reminders whose time has already passed are skipped. Reminder settings are per device (`UserDefaults`), not part of the SwiftData store.
 - **Import colours:** a course whose name matches an existing course keeps that course's colour. Other names get the least-used palette colour. The same rule applies to the course list.
-- **SwiftData schemas:** the timetable store holds `CourseRecord`, `SettingsRecord` and `CourseTemplateRecord` (the course list); the Words tab has its own file, `Vocabulary.store` (`VocabSchemaV1` + `VocabMigrationPlan`); to-dos and focus history are in `Planner.store` (`PlannerSchemaV1` + `PlannerMigrationPlan`). A running focus session is kept in `UserDefaults`. The app holds real data on a phone now, so any model change needs a new `VersionedSchema` and a migration stage. The timetable store isn't versioned yet: its first change must start by describing today's models as V1.
+- **SwiftData schemas:** the timetable store holds `CourseRecord`, `SettingsRecord`, `CourseTemplateRecord` (the course list) and `ExamRecord`; the Words tab has its own file, `Vocabulary.store` (`VocabSchemaV1` + `VocabMigrationPlan`); to-dos and focus history are in `Planner.store` (`PlannerSchemaV3` + `PlannerMigrationPlan`: V2 added Highlight, V3 a to-do's notes and source). A running focus session is kept in `UserDefaults`. The app holds real data on a phone now, so any model change needs a new `VersionedSchema` and a migration stage. The timetable store isn't versioned yet: its first change must start by describing today's models as V1.
+- **Sync times:** `edited_at` (when the device made the edit) decides which edit wins; `updated_at` (stamped by the server) is only the cursor for fetching changes. An old edit uploaded late can't overwrite a newer one, and a device whose clock is off can't make rows be skipped (each pull overlaps the last by 120 seconds).
