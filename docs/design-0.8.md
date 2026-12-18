@@ -92,3 +92,59 @@ Today shows notes and **From Muse** under to-dos the agent added.
 - One user per account. If a different account signs in on the same phone and turns sync on, the phone's timetable
   is uploaded to that account.
 - Rows are never deleted from the server, only marked deleted (they go with the account when it is deleted).
+
+## 5. 0.8.1: more for the agent, and the owner's improvement list
+
+Asked for by the owner on 2026-12-19: give Muse more permissions ("adding and modifying course and final exam
+information, etc."), plus the suggestions in `CourseTable-Muse接入需求.md` (now "0.8.1 改进建议": items 1–3 and 12
+for 0.8.1, 4–8 for 0.9.0). Built: the permissions, items 1, 2, 3, 5 (agent completes to-dos), 6 (exams view), 10
+(account switch), 11 (token expiry; last used was already shown) and 12. Left for 0.9.0: repeating to-dos (4),
+class exceptions and holidays (7), Home Screen widgets for this (8), course templates in sync (9).
+
+**Permissions (`supabase/migrations/20261219100000_agent_write.sql`).** Tokens keep `scopes`; new ones are
+`todo:edit`, `timetable:write` (courses, the term, the bell schedule), `exam:write` and `delete`. Existing 0.8.0
+tokens keep exactly what they had (no silent widening). The owner sets them per token when making it and can change
+them later (`update_agent_token`); `expires_at` (`create_agent_token(…, expires_in_days)`) ends a token. Deleting is
+its own switch, off by default. Completing any to-do (not only Muse's, as the suggestion had it) is allowed with
+`todo:edit`, since "I finished it" in a chat is usually about the owner's own to-dos.
+
+**Writes.** One database function, `agent_apply(token, operations, dry_run)`: up to 50 operations
+(`create`/`update`/`delete`/`complete`/`reopen`/`set` × `todo`/`course`/`exam`/`term`/`periods`) in one transaction,
+all or nothing; a dry run raises a private SQLSTATE inside a sub-block to roll back and returns the results anyway.
+`agent_apply_one` checks the permission, every field (unknown fields are errors; same ranges as the app), writes with
+`edited_at = now()` and logs. Values are normalised to what the phone keeps, so a row the phone downloads reads back
+with the same fingerprint and isn't uploaded again: the term's start is stored as its Monday, the agent can't set the
+term's name or time zone (the phone doesn't keep them), colours are 0–9. If the stamp trigger drops a write (the
+phone's edit is newer), the call fails with 40001 → 409. Limits: 300 changes and 50 agent to-dos a day. Warnings
+(overlapping classes or exams) are returned, not errors. 0.8.0's `agent_add_todo` now goes through the same path.
+Edge Function `agent-write` takes one operation, a list, or `{"operations", "dry_run"}`; `http.ts` maps P0002 → 404
+and 40001 → 409. `agent-read` gains `view=exams` and `view=timetable` (with the token's permissions and expiry).
+
+**Activity and undo.** `agent_activity` (RLS, read-only to the owner, kept 90 days): the token's name, op, type, item
+id, a summary line, and the row before and after (`to_jsonb`). `undo_agent_activity(id)` restores `before` (or
+soft-deletes what the agent made; for periods it sets the old schedule again) with a new `edited_at`, unless the row's
+`edited_at` is no longer the one the agent wrote (CT001 "changed since"); CT002 when undone already. The app syncs
+first (so it holds the agent's version), calls undo, then syncs again.
+
+**App.**
+- AI Agent Access: permission chips on each token; a token screen (switches saved at once, expiry, Revoke); New
+  Token with the switches and Expires; Recent Changes (5, then All Changes by day) with Undo and a confirmation.
+- Sync freshness (item 1): a background app refresh (`io.github.hilbert0619.CourseTable.cloudSync`, asked for 30
+  minutes after each sync and when the app goes to the background; iOS decides when it runs). It restores the account
+  if needed, syncs, and schedules class reminders and to-do notifications (Live Activities need the app in front).
+  To-dos are downloaded first. Settings shows the last sync time and the edits waiting together.
+- Exam rooms (item 2): `CourseKit/ExamRooms.swift` finds room mentions (3–5 digits after a letter or Han character,
+  not followed by 年/月/日/点/个…; "2-101" style; full-width digits) and compares their numbers with the exam's room.
+  Only unfinished to-dos on the exam's day that are about it (its name, its course's name, or exam/考试/期末/…)
+  count. A yellow line under the exam on Today and in Final Exams.
+- Overdue (item 3): Today (today only) has an Overdue group, folded, with Move All to Today (timed ones keep their
+  time; after-class ones keep their class if it meets today, else become "any time"), Complete All and Delete All
+  (confirmed); swipe right on one to move it to today.
+- Account switch (item 10): turning sync on for an account this iPhone has never synced asks first.
+- No new SwiftData versions: everything new is on the server or computed.
+
+**Tests.** `06_agent_write.test.sql` (pgTAP, 49), `smoke.sh` (agent-write over HTTP: one op, a list, dry run, all
+or nothing, 403/404/405, completing, the activity list, undo, another account), `agenda_test.ts` (exams and timetable
+views), CourseKit `ExamRoomTests` (5), `PlannerSyncTests` (agent edits arrive without being uploaded back, undo,
+undo refused after a phone edit, permissions and expiry, first sync, overdue in bulk), `CloudSyncUITests` (Recent
+Changes, undo, permissions, a token's screen, Overdue) and `ExamUITests` (the room warning).
