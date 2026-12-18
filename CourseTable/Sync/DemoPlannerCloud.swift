@@ -17,17 +17,17 @@ actor DemoPlannerCloud: PlannerCloud {
     /// Fails every call with this error, to test going offline.
     private var failure: URLError.Code?
 
-    private static let encoder: JSONEncoder = {
+    private static var encoder: JSONEncoder {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         return encoder
-    }()
+    }
 
-    private static let decoder: JSONDecoder = {
+    private static var decoder: JSONDecoder {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         return decoder
-    }()
+    }
 
     /// - Parameter agentToken: start with one read-only token ("Muse"), as after setting up the agent.
     init(agentToken: Bool = false, now: Date = .now) {

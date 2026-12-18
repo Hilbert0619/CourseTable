@@ -12,6 +12,7 @@ import CourseKit
     let day = LocalDate(year: 2026, month: 12, day: 17)
 
     /// One device: its own stores, ledger folder and clock, sharing `cloud`.
+    @MainActor
     struct Device {
         let timetable: ModelContainer
         let planner: PlannerModel

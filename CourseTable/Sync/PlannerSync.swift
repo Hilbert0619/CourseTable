@@ -376,11 +376,11 @@ final class PlannerSync {
         }
         for start in stride(from: 0, to: upserts.count, by: Self.batchSize) {
             let batch = upserts[start..<min(start + Self.batchSize, upserts.count)]
-            try await cloud.push(batch.map(\.row))
+            try await cloud.push(batch.map { $0.row })
             for entry in batch { ledger.uploaded(table, key: entry.item.key, edit: entry.item.edit) }
         }
         // Deletions found together share their time: one request each time.
-        let deletions = Dictionary(grouping: edits.filter(\.edit.isDeletion), by: \.edit.editedAt)
+        let deletions = Dictionary(grouping: edits.filter { $0.edit.isDeletion }, by: { $0.edit.editedAt })
         for (date, items) in deletions.sorted(by: { $0.key < $1.key }) {
             try await cloud.markDeleted(table, keys: items.map(\.key), at: date)
             for item in items { ledger.uploaded(table, key: item.key, edit: item.edit) }
