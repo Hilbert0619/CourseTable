@@ -1,6 +1,33 @@
-# Session Handoff — CourseTable (iOS 0.7.3 built — no class-end countdown, Final Exams, Highlight with a flowing glow — waiting for the owner's device test · Android StudyHour stopped 2026-11-30)
+# Session Handoff — CourseTable (iOS 0.8.0 built — cloud sync of the timetable and planner, AI agent access for Muse — backend not deployed yet, waiting for the owner · Android StudyHour stopped 2026-11-30)
 
-Date: 2026-11-30 (iOS 0.7.3); Android stopped at 0.7.1 (2026-10-22) · Repo: `D:\Projects\CourseTable` → https://github.com/Hilbert0619/CourseTable (public), branch `main`
+Date: 2026-12-18 (iOS 0.8.0); Android stopped at 0.7.1 (2026-10-22) · Repo: `D:\Projects\CourseTable` → https://github.com/Hilbert0619/CourseTable (public), branch `main`
+
+## iOS 0.8.0: cloud sync and the agent API for Muse (backend deploy waits for the owner)
+
+The owner's request of 2026-12-17 (`C:\Users\AI\Downloads\CourseTable-Muse接入需求.md`): CourseTable is Rain's main
+planner, and Muse (a personal agent) needs the timetable, to-dos and focus history. Built as **0.8.0 (build 14)** on
+branch `ios-0.8.0` (worktree `D:\Projects\CourseTable-ios07`). Design and decisions are in
+[`docs/design-0.8.md`](docs/design-0.8.md); the agent's guide is [`docs/agent-api.md`](docs/agent-api.md):
+1. **Cloud Sync** (Settings → Cloud Sync, with the Words account; off until turned on): term, period times,
+   courses (with Highlight), exams, to-dos (notes, source) and focus history go to Supabase. The phone stays the
+   source of truth and works offline. Each sync compares fingerprints with the ledger, so no edit site was changed. The newest
+   edit wins (`edited_at`); `updated_at` is the server's (the cursor); deletes are soft. Before a device's
+   first sync has finished, the account wins. Sync runs at launch, on coming to the foreground, 5 s after an edit,
+   and from Sync Now; after a failure it retries. Signing out keeps everything here.
+2. **AI Agent Access** (Settings → Cloud Sync): tokens `ctk_…` (shown once; hash stored; at most 10), optionally
+   **Can add to-dos**; revoke by swiping. Edge Functions **agent-read** (`view=today|week|now|focus`: classes with
+   odd/even weeks, exams, to-dos, free slots, focus streak) and **agent-todo** (to-dos marked `source = muse`, at most
+   50 a day). No service-role key is used: the functions call `agent_snapshot` / `agent_add_todo` with the publishable
+   key, and the database checks the token.
+3. To-dos have **Notes**, and **From Muse** under the agent's ones (Planner.store **V3**, lightweight from V2).
+- **Not deployed**: migration `20261217100000_planner_sync.sql` and the two functions reach the cloud project only
+  through **Backend deploy** (`backend-deploy.yml`, now with a step `supabase functions deploy agent-read agent-todo`).
+  Until then the app shows "The server isn't set up for sync yet." Run it only when the owner says so.
+- CI: Backend (local stack) 50231296432: pgTAP, Deno, smoke incl. every agent case. CourseKit 50235698537;
+  iOS 50233619117 (PlannerSyncTests 8, all app tests). Screenshots 50238031154 (CloudSyncUITests, en light + zh dark) and 50240406781 (LookUITests: every tab unchanged),
+  all checked. **IPA 0.8.0 (build 14)**: run 50242921094 on main, saved as `C:\Users\AI\Downloads\CourseTable\CourseTable-0.8.0.ipa`.
+- Limits: the phone syncs only while the app runs, so an agent to-do arrives when the app is next opened. Course
+  templates don't sync.
 
 ## iOS 0.7.3 (waiting for the owner's device test)
 
@@ -199,6 +226,24 @@ Handoff prompt A below picks up the owner's results.
 - **AI agent** ([`docs/ai-agent-spec.md`](docs/ai-agent-spec.md)), built 2026-10-15 as 0.5.0 (build 7) (IPA run
   38774424881); **the owner's device test passed with no major bugs** (2026-10-16). Android has both since 0.5.0.
 
+## iOS 0.8.0 test (owner)
+
+**First**, Backend deploy has to run (Claude runs it when you say so). Then install `CourseTable-0.8.0.ipa` over
+0.7.3 with iloader (to-dos are migrated once and keep their Highlight).
+1. Words tab: signed in. Settings → **Cloud Sync** → turn on **Sync Timetable & To-Dos**: Status becomes "now" /
+   "1 minute ago". In Supabase (Table Editor) `courses`, `todos`, `terms`, `period_times` have your rows.
+2. Edit a course's room: within about 10 seconds the `courses` row changes. Turn on Airplane Mode, add a to-do:
+   Status says "1 change to upload". Turn it off and open the app again: it uploads once (no duplicate).
+3. **AI Agent Access** → New Token "Muse" → Create → Copy Token. On the computer:
+   `curl -H "Authorization: Bearer ctk_…" "https://prkvpkxrugvbmrwxehhs.supabase.co/functions/v1/agent-read?view=now"`
+   shows whether you're in class, the next class and the next free time, matching Today (also in an odd/even week).
+   Try `view=today`, `view=week`, `view=focus&days=7`.
+4. A second token with **Can add to-dos**: `curl -X POST -H "Authorization: Bearer ctk_…" -H 'Content-Type: application/json' -d '{"title":"Test from Muse","due_time":"21:00"}' https://prkvpkxrugvbmrwxehhs.supabase.co/functions/v1/agent-todo`.
+   Open the app: the to-do is on Today with **From Muse**, and its notification comes at 21:00.
+5. Swipe a token → Revoke: the same curl now answers 401.
+6. Reinstall (or another iPhone): sign in, turn on sync: the timetable, term, period times, exams and to-dos come back.
+7. Sign out on the Words tab: the timetable and to-dos stay; Cloud Sync says to sign in.
+
 ## iOS 0.7.3 test (owner)
 
 Install `CourseTable-0.7.3.ipa` over 0.7.2 with iloader (everything stays: the to-dos' store is migrated once).
@@ -377,21 +422,21 @@ Claude the OriginOS build (设置 → 系统升级) so the docs can record it.
 > Copy the block into a new Claude Code session opened in `D:\Projects\CourseTable`. **A** follows the owner's iOS
 > device test. **B** (Android) is retired since 2026-11-30 and kept only for the record.
 
-### A. The owner's results for iOS 0.7.3 (no class-end countdown, Final Exams, Highlight), 0.7.2 and 0.7.1
+### A. The owner's results for iOS 0.8.0 (cloud sync, agent access), 0.7.3, 0.7.2 and 0.7.1
 
 ```
-[PROJECT HANDOFF] CourseTable — the owner's device test of iOS 0.7.3 (no class-end countdown, Final Exams, Highlight with the flowing glow), 0.7.2 (compact island, To-Dos and Focus widgets) and 0.7.1 (the glass look; class reminders that always come): fix what I report
+[PROJECT HANDOFF] CourseTable — the owner's device test of iOS 0.8.0 (cloud sync of the timetable and planner; AI agent access for Muse: agent-read, agent-todo), 0.7.3 (no class-end countdown, Final Exams, Highlight with the flowing glow), 0.7.2 (compact island, To-Dos and Focus widgets) and 0.7.1 (the glass look; class reminders that always come): fix what I report
 
 ## Read first
-HANDOFF.md (status, the 0.7.3, 0.7.2 and 0.7.1 checklists, facts, gotchas), docs/design-0.7.md (§5 the glass look, §6 widgets and the compact island, §7 exams and Highlight),
+HANDOFF.md (status, the 0.8.0, 0.7.3, 0.7.2 and 0.7.1 checklists, facts, gotchas), docs/design-0.8.md and docs/agent-api.md (sync and the agent API), docs/design-0.7.md (§5 the glass look, §6 widgets and the compact island, §7 exams and Highlight),
 docs/todos-focus-spec.md §1 (class alerts, changed 2026-10-21) and §7, README, spec/fixtures/README.md.
 
 ## Goal
-1. I tell you how the 0.7.3, 0.7.2 and 0.7.1 checklists went (light, dark, large text; Test in 1 Minute; real
+1. I tell you how the 0.8.0, 0.7.3, 0.7.2 and 0.7.1 checklists went (Muse's calls too) (light, dark, large text; Test in 1 Minute; real
    classes overnight; exams and Highlight; the widgets in Default and Clear) with screenshots. Fix what I report: logic in CourseKit with tests first (CourseColors and SoftWallpaper readability
    stay tested; ClassActivityPlan also in android/core), then the app; compare LookUITests screenshots before and
    after every UI change.
-2. Bump to 0.7.4 (build 14) if anything changed, build the IPA, save it to C:\Users\AI\Downloads\CourseTable\, give
+2. Bump to 0.8.1 (build 15) if anything changed, build the IPA, save it to C:\Users\AI\Downloads\CourseTable\, give
    me a short checklist for what changed.
 
 ## Decided with me — don't reverse; ask if unsure
@@ -404,6 +449,10 @@ Clear/Tinted Home Screen, no wallpaper-screenshot trick.
 No countdown to the end of class in the Live Activity (progress bar only); "Starts in" before class stays.
 Final exams: listed and drawn like courses but standing out (the flowing Siri-style glow), no exam notifications.
 Highlight for courses and to-dos uses the same glow. Android (StudyHour) is no longer maintained: iOS only.
+Cloud sync (0.8.0): off until turned on per account, the phone is the source of truth, newest edit wins by edited_at,
+soft deletes, signing out keeps local data. Muse uses tokens (option A of the request), read-only unless "Can add
+to-dos"; the agent can never change or delete; no service-role key in the functions; deploying the backend only
+when I say so.
 Soft pastel course blocks by default, Solid as a setting; the accent colour unchanged. Wallpapers come from Supabase
 (table focus_wallpapers + public bucket wallpapers). Storage never clears the timetable, unfinished to-dos, Words
 progress or AI connections. Everything in docs/ai-spec.md §1 and
@@ -500,6 +549,15 @@ Short report at the end of each step with run links.
   key to it needs one uninstall on the phone (data can move by CSV export).
 
 ## Gotchas learned
+
+- 0.8.0: an `.accessibilityIdentifier` on a row's stack is given to every text inside it, so a UI test can't find a
+  child by its own identifier: look it up by its label. A `Toggle` in a Form on iOS 26 only flips when the tap lands
+  on the switch itself (`coordinate(withNormalizedOffset: (0.93, 0.5))`), not the row's middle.
+- 0.8.0: a PostgREST bulk upsert takes its columns from the body, so a row must send nulls explicitly (CloudTodo /
+  CloudExam encode `null`, CloudRow always sends `deleted_at`). A soft delete is an UPDATE (`markDeleted`), not an
+  upsert: an INSERT … ON CONFLICT checks NOT NULL columns before it finds the conflict.
+- 0.8.0: Docker isn't running on this PC and npm's registry was unreachable: Deno and type checks run in backend.yml.
+  `node` 24 runs the agenda tests locally through a small Deno.test shim (type stripping).
 
 - Local Gradle: there is no global Gradle. Use `android/gradlew` (it downloads Gradle 9.8.1 into `~/.gradle`) and pass
   the proxy as Gradle args, not `GRADLE_OPTS`:
