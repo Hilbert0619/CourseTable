@@ -1,8 +1,8 @@
-# Session Handoff — CourseTable (iOS 0.8.0 built — cloud sync of the timetable and planner, AI agent access for Muse — backend not deployed yet, waiting for the owner · Android StudyHour stopped 2026-11-30)
+# Session Handoff — CourseTable (iOS 0.8.0 built — cloud sync of the timetable and planner, AI agent access for Muse — backend deployed 2026-12-18, waiting for the owner's device test · Android StudyHour stopped 2026-11-30)
 
 Date: 2026-12-18 (iOS 0.8.0); Android stopped at 0.7.1 (2026-10-22) · Repo: `D:\Projects\CourseTable` → https://github.com/Hilbert0619/CourseTable (public), branch `main`
 
-## iOS 0.8.0: cloud sync and the agent API for Muse (backend deploy waits for the owner)
+## iOS 0.8.0: cloud sync and the agent API for Muse (deployed; waiting for the owner's device test)
 
 The owner's request of 2026-12-17 (`C:\Users\AI\Downloads\CourseTable-Muse接入需求.md`): CourseTable is Rain's main
 planner, and Muse (a personal agent) needs the timetable, to-dos and focus history. Built as **0.8.0 (build 14)** on
@@ -20,9 +20,14 @@ branch `ios-0.8.0` (worktree `D:\Projects\CourseTable-ios07`). Design and decisi
    50 a day). No service-role key is used: the functions call `agent_snapshot` / `agent_add_todo` with the publishable
    key, and the database checks the token.
 3. To-dos have **Notes**, and **From Muse** under the agent's ones (Planner.store **V3**, lightweight from V2).
-- **Not deployed**: migration `20261217100000_planner_sync.sql` and the two functions reach the cloud project only
-  through **Backend deploy** (`backend-deploy.yml`, now with a step `supabase functions deploy agent-read agent-todo`).
-  Until then the app shows "The server isn't set up for sync yet." Run it only when the owner says so.
+- **Deployed 2026-12-18** (the owner asked): Backend deploy run 50248867030 on main, sign-in settings untouched.
+  It applied migration `20261217100000_planner_sync.sql` and deployed agent-read and agent-todo. Its check: words 4801,
+  RLS on the new tables, anon can't read courses, agent can call agent_snapshot, agent-read without a token 401. The
+  first try (50245665662) failed at Link: the 2026-09-30 SUPABASE_ACCESS_TOKEN was invalid; the owner set a new one.
+  Checked from this PC with public requests only: no token / a fake token (Bearer or X-Agent-Token) → 401
+  `invalid_token` (the hosted function reaches the database with the publishable key), unknown view 400, agent-todo
+  GET 405, anonymous REST on courses / agent_tokens and create_agent_token → permission denied. **Not yet tried with
+  a real token**: that is step 3 of the owner's checklist.
 - CI: Backend (local stack) 50231296432: pgTAP, Deno, smoke incl. every agent case. CourseKit 50235698537;
   iOS 50233619117 (PlannerSyncTests 8, all app tests). Screenshots 50238031154 (CloudSyncUITests, en light + zh dark) and 50240406781 (LookUITests: every tab unchanged),
   all checked. **IPA 0.8.0 (build 14)**: run 50242921094 on main, saved as `C:\Users\AI\Downloads\CourseTable\CourseTable-0.8.0.ipa`.
@@ -228,7 +233,7 @@ Handoff prompt A below picks up the owner's results.
 
 ## iOS 0.8.0 test (owner)
 
-**First**, Backend deploy has to run (Claude runs it when you say so). Then install `CourseTable-0.8.0.ipa` over
+The backend is deployed (2026-12-18). Install `CourseTable-0.8.0.ipa` over
 0.7.3 with iloader (to-dos are migrated once and keep their Highlight).
 1. Words tab: signed in. Settings → **Cloud Sync** → turn on **Sync Timetable & To-Dos**: Status becomes "now" /
    "1 minute ago". In Supabase (Table Editor) `courses`, `todos`, `terms`, `period_times` have your rows.
