@@ -2,13 +2,13 @@
 
 [English](README.md) | **简体中文**
 
-一款原生 iOS 课表与学习计划应用，附带考研英语背单词功能：**Swift + SwiftUI + SwiftData + WidgetKit**，iOS 17+，界面支持英文和简体中文。课表、待办和专注记录都保存在手机上，不需要账户。登录**单词**页使用的账户后，它们还可以通过 Supabase 同步（**云同步**）；Muse 这类个人 AI 助手也能凭令牌通过 API 读取这些数据，并添加待办（**AI 助手访问**）。当前版本：**0.8.0**（build 14）。
+一款原生 iOS 课表与学习计划应用，附带考研英语背单词功能：**Swift + SwiftUI + SwiftData + WidgetKit**，iOS 17+，界面支持英文和简体中文。课表、待办和专注记录都保存在手机上，不需要账户。登录**单词**页使用的账户后，它们还可以通过 Supabase 同步（**云同步**）；Muse 这类个人 AI 助手也能凭令牌通过 API 读取这些数据，并在你允许的范围内添加和修改待办、课程和考试（**AI 助手访问**），它的每次改动你都能撤销。当前版本：**0.8.1**（build 15）。
 
 [![CourseKit](https://github.com/Hilbert0619/CourseTable/actions/workflows/coursekit.yml/badge.svg)](https://github.com/Hilbert0619/CourseTable/actions/workflows/coursekit.yml)
 [![iOS](https://github.com/Hilbert0619/CourseTable/actions/workflows/ios.yml/badge.svg)](https://github.com/Hilbert0619/CourseTable/actions/workflows/ios.yml)
 [![Backend](https://github.com/Hilbert0619/CourseTable/actions/workflows/backend.yml/badge.svg)](https://github.com/Hilbert0619/CourseTable/actions/workflows/backend.yml)
 
-标签页：**今天**、**课表**、**专注**、**单词**、**设置**。开发记录：[v0.1（课表）](docs/v1-development-record.md) · [v0.2（单词）](docs/v2-development-record.md)。规格说明：[背单词](docs/vocabulary-spec.md) · [待办、专注计时与上课提醒](docs/todos-focus-spec.md) · [AI 帮助](docs/ai-spec.md) · [AI 助手](docs/ai-agent-spec.md)。设计说明：[0.6–0.7（外观、考试、高亮）](docs/design-0.7.md) · [0.8（云同步、AI 助手访问）](docs/design-0.8.md)。给 AI 助手看的：[Agent API 指南](docs/agent-api.md)（英文）。文档均为英文。Android 版（学时 / StudyHour：Kotlin + Jetpack Compose）位于 `android/`，但自 2026-11-30 起不再更新，新版本只发布 iOS：[docs/android-plan.md](docs/android-plan.md)、[android/README.md](android/README.md)。
+标签页：**今天**、**课表**、**专注**、**单词**、**设置**。开发记录：[v0.1（课表）](docs/v1-development-record.md) · [v0.2（单词）](docs/v2-development-record.md)。规格说明：[背单词](docs/vocabulary-spec.md) · [待办、专注计时与上课提醒](docs/todos-focus-spec.md) · [AI 帮助](docs/ai-spec.md) · [AI 助手](docs/ai-agent-spec.md)。设计说明：[0.6–0.7（外观、考试、高亮）](docs/design-0.7.md) · [0.8（云同步、AI 助手访问）](docs/design-0.8.md)。给 AI 助手看的：[Agent API 指南](docs/agent-api.zh-CN.md)（中文，[英文版](docs/agent-api.md)）。其余文档均为英文。Android 版（学时 / StudyHour：Kotlin + Jetpack Compose）位于 `android/`，但自 2026-11-30 起不再更新，新版本只发布 iOS：[docs/android-plan.md](docs/android-plan.md)、[android/README.md](android/README.md)。
 
 ## 功能
 
@@ -23,11 +23,11 @@
 - **学期**：设置开学第一天和总周数，应用会自动算出当前是第几周。
 - **作息时间**：设置每天有几节课以及每节的上下课时间，默认每天 12 节。
 - **周课表**：周一到周五，有周末课程时加上周六、周日。用箭头、周次菜单或左右滑动切换周次，点空格子可在那里添加课程。自 v0.7 起：柔和的课块（淡色底、同色文字和色条；可在设置里改为纯色），正在上的课带描边，今天那一列有一条红色的当前时间线。
-- **期末考试**（v0.7.3）：每场考试有日期、独立的开始和结束时间（不受节次限制）、考场、座位号、备注和颜色；选择一门课即可带入它的名称、颜色和教室。星期栏上方有一条发光提示条，显示下一场考试和距今多久，点开是考试列表（即将到来和已结束）。考试所在的那一周，它会作为课块出现在课表上自己的时间段，带流光“考试”标签和发光边框，比普通课程更醒目。当天的考试会显示在“今天”页顶部。入口：**+ → 新建考试 / 期末考试**。考试不发送通知。
+- **期末考试**（v0.7.3）：每场考试有日期、独立的开始和结束时间（不受节次限制）、考场、座位号、备注和颜色；选择一门课即可带入它的名称、颜色和教室。星期栏上方有一条发光提示条，显示下一场考试和距今多久，点开是考试列表（即将到来和已结束）。考试所在的那一周，它会作为课块出现在课表上自己的时间段，带流光“考试”标签和发光边框，比普通课程更醒目。当天的考试会显示在“今天”页顶部。入口：**+ → 新建考试 / 期末考试**。考试不发送通知。自 v0.8.1 起，如果考试当天的某条待办写了另一个教室（比如考试是西4104，待办写着“高数考试 西6102”），“今天”页和期末考试列表会用黄色提醒你对照正式通知。
 - **高亮**（v0.7.3）：课程和待办编辑器里的开关，打开后该课程或待办在课表和“今天”页上带同样的流光效果（Siri 的配色）。开启“减弱动态效果”时保持静止。
 - **外观**（设置 → 外观）：自 v0.7.1 起默认为**玻璃**风格：今天、课表、专注和单词页都铺在壁纸上（六张内置的大块柔和图形壁纸、你自己的照片，或看过的专注壁纸），卡片、标签和按钮在 iOS 26 上使用 Liquid Glass，列表行为磨砂效果；**经典**风格保留暖色纸张质感，背景只用在课表后面。另外还可以选择柔和或纯色课块、淡化程度和课块不透明度（[docs/design-0.7.md](docs/design-0.7.md) §5）。
 - **今天**：顶部是“正在上 / 下一节”卡片（自 v0.7 起），显示正在上的课（剩余时间、进度）或下一节课（时间、地点）以及还没完成的待办，下面按时间顺序列出当天的课程和待办。用箭头可以查看其他日期。
-- **待办**（v0.3）：用 **+** 给任意一天添加待办：不限时间、指定时间（“12:00 取快递”），或者在当天某节课下课后（“高数下课后：交论文”）。有时间的待办会发送通知（到点时，或下课时），某节课的待办也会显示在它的实时活动里。可以勾选完成、左滑删除、点按编辑。自 v0.8 起，待办可以写**备注**，由 AI 助手添加的待办会标注**来自 Muse**。
+- **待办**（v0.3）：用 **+** 给任意一天添加待办：不限时间、指定时间（“12:00 取快递”），或者在当天某节课下课后（“高数下课后：交论文”）。有时间的待办会发送通知（到点时，或下课时），某节课的待办也会显示在它的实时活动里。可以勾选完成、左滑删除、点按编辑。自 v0.8 起，待办可以写**备注**，由 AI 助手添加的待办会标注**来自 Muse**。自 v0.8.1 起，之前没完成的待办会收进“今天”页一个折叠的**逾期**分组，可以**全部移到今天**（保留原来的时间）、**全部完成**或**全部删除**；单条右滑即可移到今天。
 - **小组件**：主屏幕上，小尺寸显示正在上或下一节课，中尺寸显示今天剩下的课程。**待办**小组件（小、中、大）列出今天的待办，可以直接勾选完成；**专注**小组件（小）显示今天的专注时长和连续天数，可以开始一次 25 分钟的专注（或暂停、停止正在进行的专注）。主屏幕设为“透明”或“着色”时，iOS 26 会以玻璃效果绘制它们。小尺寸也可用于待机显示。锁屏上，矩形小组件显示正在上或下一节课及教室和教师，内联小组件显示在时钟上方（“高数 · 09:40 下课”“10:00 物理”），圆形小组件上课时显示进度环，否则显示下一节的开始时间。
 
 ### 专注（v0.3）
@@ -81,20 +81,21 @@
 
 - **设置 → 云同步**，使用单词页的同一个账户。默认关闭，需在每台设备上为每个账户单独打开。
 - **同步内容**：学期、作息时间、课程（含高亮）、期末考试、待办（含备注）和专注记录。排课用的课程列表不同步。
-- **以 iPhone 上的数据为准。**离线时一切照常；改动会先排队（状态显示“1 项改动待上传”），等联网后再上传。启动时、回到前台时、编辑后约 5 秒，以及点**立即同步**时都会同步；失败后会自动重试。
+- **以 iPhone 上的数据为准。**离线时一切照常；改动会先排队（状态显示上次同步时间和“1 项改动待上传”），等联网后再上传。启动时、回到前台时、编辑后约 5 秒，以及点**立即同步**时都会同步；失败后会自动重试。自 v0.8.1 起还会向 iOS 申请**后台刷新**，在应用关闭时拉取 AI 助手添加的待办并安排提醒；同步时也会先拉取待办。
 - **冲突处理**：以最后一次编辑为准，按编辑发生在设备上的时间判断。删除也会同步（标记为已删除），不会“复活”。一台设备第一次同步时，以账户里的数据为准，而不是设备上的默认值，所以新手机或重装后能找回全部数据。
-- **退出登录**会保留 iPhone 上的课表和待办（单词页则会清除本机数据）。
-- iPhone 只在应用运行时同步，所以别处的改动（例如 AI 助手添加的待办）会在下次打开应用时出现。
+- **退出登录**会保留 iPhone 上的课表和待办（单词页则会清除本机数据）。给一个这台 iPhone 从没同步过的账户打开同步时，会先确认，因为这台 iPhone 的课表会并入那个账户。
+- 后台刷新何时运行由 iOS 决定（通常不到每小时一次，关闭“后台 App 刷新”时不会运行），所以别处的改动有时仍要等打开应用才出现。
 
 ### AI 助手访问（v0.8，可选）
 
-供 Muse 这类个人 AI 助手使用，让它能避开上课时间安排提醒（[给 AI 助手的指南](docs/agent-api.md)，英文）：
+供 Muse 这类个人 AI 助手使用，让它能避开上课时间安排提醒，也能帮你维护课表（[给 AI 助手的指南](docs/agent-api.zh-CN.md)）：
 
-- **设置 → 云同步 → AI 助手访问**：新建一个令牌（`ctk_…`）。令牌只显示一次，可点**拷贝令牌**和**拷贝给 AI 助手的设置**；服务器上只保存它的哈希值。最多 10 个令牌，每个都显示上次使用时间。左滑即可撤销，撤销后立即失效。
-- 令牌默认**只读**，打开**可添加待办**后才能添加待办。AI 助手永远不能修改或删除任何内容，每天最多添加 50 条待办。
-- **`agent-read`**（`view=today|week|now|focus`）：今天或某一周的课程（已按单双周和起止周计算）、考试和待办；*此刻*是否在上课或考试、下一节课和下一段空闲时间；当天的空闲时段；每天的专注时长和连续天数。
-- **`agent-todo`**（POST）：添加一条待办，可指定日期、时间或“某节课下课后”，以及备注。它会出现在“今天”页并标注**来自 Muse**，和其他待办一样按时提醒。
-- 这两个 Supabase Edge Function 不持有 service-role key：它们用公开 key 调用数据库函数，由数据库校验令牌，并且只返回令牌所有者的数据。
+- **设置 → 云同步 → AI 助手访问**：新建一个令牌（`ctk_…`）。令牌只显示一次，可点**拷贝令牌**和**拷贝给 AI 助手的设置**；服务器上只保存它的哈希值。最多 10 个令牌，每个都显示允许的操作和上次使用时间；自 v0.8.1 起令牌可以设置**到期时间**（7 天、30 天、90 天或一年）。左滑即可撤销，撤销后立即失效。
+- **允许它改什么**（v0.8.1；默认全部关闭，新令牌只能读取）：**添加待办**、**编辑和完成待办**、**添加和编辑课程**（包括学期日期和作息时间）、**添加和编辑考试**，以及**删除**待办、课程和考试。之后轻点令牌即可修改。
+- **最近改动**（v0.8.1）列出 AI 助手做的每一次改动，并注明是哪个令牌；点**撤销**会在你所有设备上恢复原来的样子，除非这一项之后又被改过。
+- **`agent-read`**（`view=today|week|now|focus|exams|timetable`）：今天或某一周的课程（已按单双周和起止周计算）、考试和待办；*此刻*是否在上课或考试、下一节课和下一段空闲时间；当天的空闲时段；每天的专注时长和连续天数；之后的考试及距今天数；整张课表及每门课的 id。
+- **`agent-write`**（POST，v0.8.1）：一次最多 50 项改动，要么全部生效、要么全部不生效，可以先试运行检查；不认识的字段和超出 App 范围的值会被拒绝，课程或考试时间重叠会作为提醒返回。每天最多 300 次改动、50 条待办。**`agent-todo`**（POST，v0.8.0）仍可添加待办。AI 助手添加的待办会出现在“今天”页并标注**来自 Muse**，和其他待办一样按时提醒。
+- 这三个 Supabase Edge Function 不持有 service-role key：它们用公开 key 调用数据库函数，由数据库校验令牌及其权限，并且只动令牌所有者的数据。
 
 ## 导入格式
 
@@ -168,10 +169,11 @@ CourseTableUITests/   驱动应用并截图的 UI 测试（Screenshots 工作流
 CourseTable.xcodeproj Xcode 项目（同步文件夹：新文件会被自动识别）
 supabase/             后端：config.toml（包括公开存储桶 `wallpapers` 和 Edge Functions）、
                       migrations（表结构 + 行级安全、生成的单词内容、专注壁纸、计划同步和
-                      AI 助手令牌）、functions/（Edge Functions agent-read 和 agent-todo；_shared/agenda.ts
+                      AI 助手令牌、AI 助手的改动及其记录）、functions/（Edge Functions agent-read、agent-todo
+                      和 agent-write；_shared/agenda.ts
                       及其 Deno 测试）、wallpapers/（存储桶里的图片）、tests（pgTAP + api/smoke.sh）、
                       remote-auth.json（云端登录选项）、checks/
-docs/                 规格说明、开发记录、设计说明和 Agent API 指南
+docs/                 规格说明、开发记录、设计说明和 Agent API 指南（中英文）
 tools/                check_strings.py、add_strings.py（zh-Hans 字符串）；xcresult_crash.py、xcresult_screenshots.py
                       （从下载的 CI 结果包中提取崩溃报告和命名截图）；make_sounds.py；
                       make_wallpapers.py（Unsplash 照片 → supabase/wallpapers 及其数据行；需要 Pillow、httpx）
@@ -187,7 +189,7 @@ tools/                check_strings.py、add_strings.py（zh-Hans 字符串）�
 4. **导入**先由 `CourseImporter` 处理（文本 → 课程 + 每行的问题），再由 `Timetable.planningImport` 处理（跳过重复、分配颜色、给出导入后的课表用于冲突检查）。`ImportView` 只负责展示计划并插入 `plan.added`。
 5. **提醒**：`Timetable.upcomingReminders` 选出接下来的课程，`CourseTable/Reminders/ClassReminders.swift` 把它们变成本地通知，并替换掉待发送的那一批。
 6. **单词**：`VocabApp` 持有登录状态、一个 `VocabModel` 和一个 `SyncEngine`。模型把单词内容、词书、作答日志、收藏和设置保存在 `Vocabulary.store` 中，这是一个与课表分开的 SwiftData 文件。卡片本身不保存：由 VocabKit 的 `Scheduler` 从作答日志重放得出。`SyncEngine` 与一个 `any VocabBackend` 通信：应用里是 `SupabaseBackend`，测试和 `-uiTesting` 时是 `DemoBackend`。服务器上，Postgres 行级安全保证每个学习者的数据互不可见，作答记录只能追加（客户端 UUID，服务器盖 `received_at` 时间戳）。详见 [docs/vocabulary-spec.md](docs/vocabulary-spec.md)。
-7. **云同步**：`PlannerSync` 把每条记录的指纹与每个账户的账本（服务器上一次拥有的内容）对比，所以任何修改数据的地方都不需要改动。它先拉取每张表自上次游标以来变化的行，应用其中较新的，再分批上传本地改动。服务器上由触发器保留 `edited_at` 最新的版本并盖上 `updated_at`，行级安全保证每个用户的数据互不可见。AI 助手的 Edge Function 通过 `agent_snapshot` 和 `agent_add_todo` 访问数据，这两个函数会校验令牌的哈希。详见 [docs/design-0.8.md](docs/design-0.8.md)。
+7. **云同步**：`PlannerSync` 把每条记录的指纹与每个账户的账本（服务器上一次拥有的内容）对比，所以任何修改数据的地方都不需要改动。它先拉取每张表自上次游标以来变化的行，应用其中较新的，再分批上传本地改动。服务器上由触发器保留 `edited_at` 最新的版本并盖上 `updated_at`，行级安全保证每个用户的数据互不可见。AI 助手的 Edge Function 通过 `agent_snapshot`、`agent_add_todo` 和（0.8.1 起）`agent_apply` 访问数据，它们会校验令牌的哈希和权限；`agent_apply` 会把每次改动记进 `agent_activity`，App 里的撤销调用 `undo_agent_activity`。详见 [docs/design-0.8.md](docs/design-0.8.md)。
 
 ## 在 Windows 上开发
 
@@ -220,13 +222,13 @@ swift test
 | `iOS` | `macos-26`（Xcode 26.x） | 涉及应用、小组件、共享代码、项目或 CourseKit 源码的推送/PR | `xcodebuild test`：构建应用和小组件，在最新的 iPhone 模拟器上运行 `CourseTableTests` |
 | `IPA` | `macos-26` | **仅手动** | 为 iPhone 构建 Release 版，带权限配置做临时签名，上传 `CourseTable.ipa`（应用 + 小组件，iOS 17+），供侧载工具使用（iloader、SideStore、AltStore、LiveContainer） |
 | `Screenshots` | `macos-26` | **仅手动** | 运行 UI 测试（`CourseTableUITests` scheme）并上传 `screenshots` 产物：每个主要界面的中英文截图，课程列表、排课和导入流程，期末考试、云同步和 AI 助手访问，以及单词页（注册、一次完整学习、每种题型、所有单词界面） |
-| `Backend` | Ubuntu | 涉及 `supabase/` 的推送/PR | 启动带 Edge Functions 的本地 Supabase，应用迁移，运行 pgTAP 测试（表结构、内容、行级安全、同步、AI 助手令牌）、AI 助手视图的 Deno 测试，以及 HTTP 冒烟测试（包括所有 Agent API 用例） |
+| `Backend` | Ubuntu | 涉及 `supabase/` 的推送/PR | 启动带 Edge Functions 的本地 Supabase，应用迁移，运行 pgTAP 测试（表结构、内容、行级安全、同步、AI 助手令牌、AI 助手的改动和撤销）、AI 助手视图的 Deno 测试，以及 HTTP 冒烟测试（包括所有 Agent API 用例） |
 | `Sounds` | Ubuntu | **仅手动** | 用 ffmpeg 根据 `content/sounds/sources.json` 生成专注声音（无缝循环、-20 LUFS、AAC），并上传 `sounds` 产物，放入 `CourseTable/Sounds/` |
-| `Backend deploy` | Ubuntu | **仅手动**（由项目所有者启动） | 把迁移推送到云端项目，部署 Edge Functions（`agent-read`、`agent-todo`），按需应用 `supabase/remote-auth.json`，并检查结果；需要 `SUPABASE_ACCESS_TOKEN`、`SUPABASE_DB_PASSWORD` 两个 secret 和 `SUPABASE_PROJECT_REF` 变量 |
+| `Backend deploy` | Ubuntu | **仅手动**（由项目所有者启动） | 把迁移推送到云端项目，部署 Edge Functions（`agent-read`、`agent-todo`、`agent-write`），按需应用 `supabase/remote-auth.json`，并检查结果；需要 `SUPABASE_ACCESS_TOKEN`、`SUPABASE_DB_PASSWORD` 两个 secret 和 `SUPABASE_PROJECT_REF` 变量 |
 
 仓库自 2026-10-09 起公开，所以 GitHub Actions 的标准运行器（包括 macOS）免费且没有每月额度限制（运行的计费时长显示为 0）。一次普通的 `iOS` 运行约 5–9 分钟，`Screenshots` 约 22 分钟（只跑部分测试约 15 分钟），`IPA` 约 3 分钟。iOS 任务只在相关文件变化时运行，并会取消被取代的旧运行。安全设置：已开启密钥扫描和推送保护，来自 fork 的工作流需要为所有外部贡献者审批，工作流令牌为只读。
 
-没有 Mac 也能看到应用的样子：运行 **Actions → Screenshots → Run workflow**（或 `gh workflow run screenshots.yml`），再用 `gh run download <run-id> -n screenshots` 下载产物。为节省时间，可以只跑部分测试：`gh workflow run screenshots.yml -f only=CourseTableUITests/WordsUITests/testWordsScreenshotTour`（`xcodebuild -only-testing` 的取值，用逗号分隔）。UI 测试用 `-uiTesting` 启动应用，因此它使用内存存储和演示单词后端，从不联网，也不会写入小组件快照或安排通知。`-demoData` 添加一份演示课表；`-vocabDemo` 登录一个有两周作答记录、30 个单词和考试日期的演示学习者；`-vocabMode recognition|choice|spelling|mixed` 设置该学习者的复习题型；`-liveActivityDemo before|during|switch` 启动一个演示的上课实时活动；`-focusDemo` 打开正在进行专注的专注页；`-examDemo` 添加考试和高亮；`-syncDemo` 用内存服务器打开云同步，并带一个 AI 助手令牌和一条来自 Muse 的待办；`-widgetDemo` 让应用照常写入小组件快照。使用 `-demoData` 时，今天还会多出几条演示待办。要手动运行测试，使用 **Actions → iOS → Run workflow** 或 `gh workflow run ios.yml`。常用命令：`gh run list`、`gh run watch`、`gh run view --log-failed`。
+没有 Mac 也能看到应用的样子：运行 **Actions → Screenshots → Run workflow**（或 `gh workflow run screenshots.yml`），再用 `gh run download <run-id> -n screenshots` 下载产物。为节省时间，可以只跑部分测试：`gh workflow run screenshots.yml -f only=CourseTableUITests/WordsUITests/testWordsScreenshotTour`（`xcodebuild -only-testing` 的取值，用逗号分隔）。UI 测试用 `-uiTesting` 启动应用，因此它使用内存存储和演示单词后端，从不联网，也不会写入小组件快照或安排通知。`-demoData` 添加一份演示课表；`-vocabDemo` 登录一个有两周作答记录、30 个单词和考试日期的演示学习者；`-vocabMode recognition|choice|spelling|mixed` 设置该学习者的复习题型；`-liveActivityDemo before|during|switch` 启动一个演示的上课实时活动；`-focusDemo` 打开正在进行专注的专注页；`-examDemo` 添加考试和高亮；`-syncDemo` 用内存服务器打开云同步，并带一个 AI 助手令牌、它最近的改动和一条来自 Muse 的待办；`-overdueDemo` 添加几条之前没完成的待办；`-widgetDemo` 让应用照常写入小组件快照。使用 `-demoData` 时，今天还会多出几条演示待办。要手动运行测试，使用 **Actions → iOS → Run workflow** 或 `gh workflow run ios.yml`。常用命令：`gh run list`、`gh run watch`、`gh run view --log-failed`。
 
 ## 以后在 Mac 上打开项目
 
